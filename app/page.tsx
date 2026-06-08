@@ -227,6 +227,27 @@ export default function HomePage() {
         </Link>
       </section>
 
+      {/* Ecosystem upsell */}
+      <section className="border-t border-cream-border px-6 py-10 text-center bg-cream-faint">
+        <p className="text-cream-muted text-xs uppercase tracking-widest font-semibold mb-4">More tools from the ReviewReply AI ecosystem</p>
+        <div className="flex flex-wrap gap-3 justify-center">
+          <a
+            href="https://reviewreplyai.ca"
+            target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-2 bg-bg border border-cream-border hover:border-red-accent/40 rounded-lg px-4 py-2.5 text-cream-muted hover:text-cream text-sm transition-colors"
+          >
+            <span>💬</span> ReviewReply AI — Respond to reviews in 5 seconds
+          </a>
+          <a
+            href="https://review-request-generator.vercel.app"
+            target="_blank" rel="noopener noreferrer"
+            className="flex items-center gap-2 bg-bg border border-cream-border hover:border-red-accent/40 rounded-lg px-4 py-2.5 text-cream-muted hover:text-cream text-sm transition-colors"
+          >
+            <span>⭐</span> Review Request Generator — Get more reviews
+          </a>
+        </div>
+      </section>
+
       {/* Footer */}
       <footer className="border-t border-cream-border px-6 py-8 text-center">
         <p className="text-cream-muted text-xs">

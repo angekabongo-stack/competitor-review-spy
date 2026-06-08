@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
-import { sendBrevoEmail } from '@/lib/brevo';
+import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
 import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
+
+const BREVO_LEADS_LIST_ID = 3;
 
 export async function POST(req: NextRequest) {
   let body: Record<string, string>;
@@ -40,6 +42,9 @@ export async function POST(req: NextRequest) {
     console.error('facebook lead insert error:', insertError.message);
     return NextResponse.json({ error: insertError.message }, { status: 500 });
   }
+
+  // Add to Brevo contact list so subscriber counts are tracked
+  await addContactToList(email, name, BREVO_LEADS_LIST_ID);
 
   // Send welcome email immediately (index 0 = first story)
   const welcome = getPoolEmail(0);

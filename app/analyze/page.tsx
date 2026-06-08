@@ -64,12 +64,12 @@ function AnalyzeForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Pre-fill email from spy-report landing page redirect
+  // Pre-fill email + business_url from free-report or spy-report redirect
   useEffect(() => {
-    const emailParam = searchParams.get('email');
-    if (emailParam) {
-      setForm((prev) => ({ ...prev, email: emailParam }));
-    }
+    const emailParam       = searchParams.get('email');
+    const businessUrlParam = searchParams.get('business_url');
+    if (emailParam)       setForm((prev) => ({ ...prev, email: emailParam }));
+    if (businessUrlParam) setForm((prev) => ({ ...prev, business_url: businessUrlParam }));
   }, [searchParams]);
 
   function update(field: keyof FormState) {
@@ -133,6 +133,10 @@ function AnalyzeForm() {
         return;
       }
 
+      // Facebook Pixel — InitiateCheckout fires just before Stripe redirect
+      if (typeof window !== 'undefined' && (window as any).fbq) {
+        (window as any).fbq('track', 'InitiateCheckout', { value: 9.00, currency: 'USD' });
+      }
       window.location.href = data.checkoutUrl;
     } catch {
       setError('Network error — please check your connection and try again.');
@@ -142,14 +146,6 @@ function AnalyzeForm() {
 
   return (
     <main className="min-h-screen bg-bg">
-      {/* Nav */}
-      <nav className="border-b border-cream-border px-6 py-4 flex items-center justify-between max-w-7xl mx-auto">
-        <Link href="/" className="font-heading text-red-accent tracking-widest text-xl">
-          REVIEW SPY
-        </Link>
-        <span className="text-cream-muted text-sm">$9 one-time · no subscription</span>
-      </nav>
-
       <div className="max-w-2xl mx-auto px-6 py-16">
         <div className="mb-10">
           <h1 className="font-heading text-5xl md:text-6xl text-cream tracking-wide mb-3">

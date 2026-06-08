@@ -7,13 +7,13 @@ function isAuthorized(req: NextRequest): boolean {
   return auth === `Bearer ${process.env.CRON_SECRET}`;
 }
 
-// Returns the next Mon, Wed, Fri at 14:00 UTC after a Sunday run.
+// Returns the next Mon, Wed, Fri at 15:00 UTC (10 AM EST) after a Sunday run.
 function upcomingSlots(): Date[] {
   const now = new Date();
   return [1, 3, 5].map((offset) => {
     const d = new Date(now);
     d.setUTCDate(now.getUTCDate() + offset);
-    d.setUTCHours(14, 0, 0, 0);
+    d.setUTCHours(15, 0, 0, 0); // 10 AM EST (UTC-5)
     return d;
   });
 }
@@ -38,7 +38,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ scheduled: 0, message: 'No active leads' });
   }
 
-  const slots = upcomingSlots(); // [Mon, Wed, Fri] at 14:00 UTC
+  const slots = upcomingSlots(); // [Mon, Wed, Fri] at 15:00 UTC (10 AM EST)
   let scheduled = 0;
 
   for (const lead of leads) {

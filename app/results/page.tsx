@@ -6,6 +6,8 @@ import { fetchPlaceData } from '@/lib/google-places';
 import { sendResultsEmail, sendFollowUpEmail } from '@/lib/resend';
 import ComparisonTable from '@/components/ComparisonTable';
 import GapAnalysisCards from '@/components/GapAnalysisCard';
+import HealthScoreCard from '@/components/HealthScoreCard';
+import ActionPlan from '@/components/ActionPlan';
 import type { BusinessAnalysis, AnalysisRecord } from '@/lib/types';
 
 interface Props {
@@ -127,8 +129,8 @@ export default async function ResultsPage({ searchParams }: Props) {
           <p className="text-cream-muted mb-6">
             We couldn&apos;t find your business on Google Places using the URL you provided.
             Please email us at{' '}
-            <a href="mailto:support@competitorreviewspy.com" className="text-red-accent underline">
-              support@competitorreviewspy.com
+            <a href="mailto:support@competitor-review-spy.com" className="text-red-accent underline">
+              support@competitor-review-spy.com
             </a>{' '}
             and we&apos;ll sort it out.
           </p>
@@ -144,17 +146,6 @@ export default async function ResultsPage({ searchParams }: Props) {
 
   return (
     <main className="min-h-screen bg-bg">
-      {/* Nav */}
-      <nav className="border-b border-cream-border px-6 py-4 flex items-center justify-between max-w-7xl mx-auto">
-        <Link href="/" className="font-heading text-red-accent tracking-widest text-xl">
-          REVIEW SPY
-        </Link>
-        <span className="text-cream-muted text-sm">
-          Report for{' '}
-          <span className="text-cream font-semibold">{business.name}</span>
-        </span>
-      </nav>
-
       <div className="max-w-5xl mx-auto px-6 py-12 space-y-12">
         {/* Header */}
         <div>
@@ -165,31 +156,46 @@ export default async function ResultsPage({ searchParams }: Props) {
             </span>
           </div>
           <h1 className="font-heading text-5xl md:text-6xl text-cream tracking-wide mb-2">
-            Your Review Report
+            Your Review Intelligence Report
           </h1>
           <p className="text-cream-muted">
-            {business.name} vs {competitors.map((c) => c.name).join(', ')} ·{' '}
-            {record.industry}
+            {business.name} vs {competitors.map((c) => c.name).join(', ')} · {record.industry}
           </p>
         </div>
 
-        {/* Comparison Table */}
+        {/* ① Health Score + Competitive Ranks */}
         <section>
           <h2 className="font-heading text-3xl text-cream tracking-wide mb-4">
-            Side-by-Side Comparison
+            Review Health Score
+          </h2>
+          <HealthScoreCard business={business} competitors={competitors} />
+        </section>
+
+        {/* ② Comparison Table */}
+        <section>
+          <h2 className="font-heading text-3xl text-cream tracking-wide mb-4">
+            Side-by-Side Breakdown
           </h2>
           <ComparisonTable business={business} competitors={competitors} />
         </section>
 
-        {/* Gap Analysis */}
+        {/* ③ Gap Analysis */}
         <section>
           <h2 className="font-heading text-3xl text-cream tracking-wide mb-2">
             Gap Analysis
           </h2>
           <p className="text-cream-muted text-sm mb-5">
-            Here&apos;s where you stand — and what it means for your visibility.
+            Where you stand — and what each gap costs you in visibility and revenue.
           </p>
           <GapAnalysisCards business={business} competitors={competitors} />
+        </section>
+
+        {/* ④ Action Plan — catch-up, unanswered reviews, revenue impact, priorities */}
+        <section>
+          <h2 className="font-heading text-3xl text-cream tracking-wide mb-5">
+            Your Action Plan
+          </h2>
+          <ActionPlan business={business} competitors={competitors} />
         </section>
 
         {/* Recent reviews sample */}
@@ -274,10 +280,10 @@ export default async function ResultsPage({ searchParams }: Props) {
         <p className="text-cream-muted text-xs">
           © {new Date().getFullYear()} Competitor Review Spy · Questions?{' '}
           <a
-            href="mailto:support@competitorreviewspy.com"
+            href="mailto:support@competitor-review-spy.com"
             className="hover:text-red-accent transition-colors"
           >
-            support@competitorreviewspy.com
+            support@competitor-review-spy.com
           </a>
         </p>
       </footer>

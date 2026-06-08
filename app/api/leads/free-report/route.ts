@@ -1,0 +1,145 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { supabase } from '@/lib/supabase';
+import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
+
+const BREVO_LEADS_LIST_ID = 3;
+const BASE_URL = 'https://competitor-review-spy.com';
+
+interface SnapshotPayload {
+  email: string;
+  name?: string;
+  business_name: string;
+  formatted_address: string;
+  total_reviews: number;
+  avg_rating: number;
+  reviews_per_month: number;
+  health_score: number;
+  score_label: string;
+  score_color: string;
+}
+
+function welcomeEmailHtml(p: SnapshotPayload): string {
+  const barWidth = Math.round(p.health_score);
+  const barColor = p.score_color;
+  const name = p.name || p.email.split('@')[0];
+
+  return `<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>Your Reputation Snapshot</title></head>
+<body style="margin:0;padding:0;background:#080808;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#F5F2EB;">
+  <div style="max-width:560px;margin:0 auto;padding:40px 24px;">
+
+    <h1 style="color:#FF3232;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:2px;margin:0 0 6px;line-height:1.2">
+      Your score: ${p.health_score}/100
+    </h1>
+    <p style="color:rgba(245,242,235,0.5);font-size:13px;margin:0 0 28px;">${p.business_name} · ${p.formatted_address}</p>
+
+    <!-- Score bar -->
+    <div style="background:#111;border:1px solid rgba(245,242,235,0.1);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <span style="color:#F5F2EB;font-size:14px;font-weight:600;">Reputation Score</span>
+        <span style="color:${barColor};font-size:22px;font-weight:800;">${p.health_score}/100 — ${p.score_label}</span>
+      </div>
+      <div style="background:#1a1a1a;border-radius:6px;height:10px;overflow:hidden;">
+        <div style="width:${barWidth}%;height:100%;background:${barColor};border-radius:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:24px;">
+      <div style="background:#111;border:1px solid rgba(245,242,235,0.1);border-radius:8px;padding:14px;text-align:center;">
+        <p style="color:#F5F2EB;font-size:22px;font-weight:800;margin:0;">${p.total_reviews}</p>
+        <p style="color:rgba(245,242,235,0.4);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:4px 0 0;">reviews</p>
+      </div>
+      <div style="background:#111;border:1px solid rgba(245,242,235,0.1);border-radius:8px;padding:14px;text-align:center;">
+        <p style="color:#F5F2EB;font-size:22px;font-weight:800;margin:0;">${p.avg_rating.toFixed(1)}★</p>
+        <p style="color:rgba(245,242,235,0.4);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:4px 0 0;">avg rating</p>
+      </div>
+      <div style="background:#111;border:1px solid rgba(245,242,235,0.1);border-radius:8px;padding:14px;text-align:center;">
+        <p style="color:#F5F2EB;font-size:22px;font-weight:800;margin:0;">${p.reviews_per_month}</p>
+        <p style="color:rgba(245,242,235,0.4);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:4px 0 0;">reviews/mo</p>
+      </div>
+    </div>
+
+    <!-- What's locked -->
+    <div style="background:rgba(255,50,50,0.06);border:1px solid rgba(255,50,50,0.2);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
+      <p style="color:#F5F2EB;font-size:15px;font-weight:700;margin:0 0 14px;">What you don't know yet:</p>
+      ${[
+        "Your competitor's exact response rate vs yours",
+        "How many reviews they're getting per month",
+        "Their reputation score — and the gap between you",
+        "The 3 moves that close the gap fastest in your market",
+      ].map(item => `
+      <div style="display:flex;gap:10px;margin-bottom:10px;">
+        <span style="color:#FF3232;flex-shrink:0;">→</span>
+        <p style="color:rgba(245,242,235,0.7);font-size:14px;line-height:1.5;margin:0;">${item}</p>
+      </div>`).join('')}
+    </div>
+
+    <!-- CTA -->
+    <p style="color:rgba(245,242,235,0.6);font-size:14px;line-height:1.7;margin:0 0 16px;">
+      The full report pulls your competitor's live Google data and shows you side-by-side exactly where the gap is — and what to do first. One-time $9. 60 seconds to run.
+    </p>
+    <a href="${BASE_URL}/analyze"
+       style="display:block;text-align:center;background:#FF3232;color:#F5F2EB;text-decoration:none;padding:16px 28px;border-radius:6px;font-weight:800;font-size:15px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">
+      Get my competitor report — $9 →
+    </a>
+    <p style="color:rgba(245,242,235,0.3);font-size:12px;text-align:center;margin:0 0 40px;">
+      Secure payment via Stripe · One-time charge · No subscription
+    </p>
+
+    <div style="border-top:1px solid rgba(245,242,235,0.1);padding-top:20px;">
+      <p style="color:rgba(245,242,235,0.3);font-size:11px;margin:0;">
+        © ${new Date().getFullYear()} Competitor Review Spy · competitor-review-spy.com<br>
+        Unsubscribe anytime — reply "unsubscribe" to this email.
+      </p>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+export async function POST(req: NextRequest) {
+  let body: SnapshotPayload;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
+  }
+
+  const email = (body.email ?? '').trim().toLowerCase();
+  if (!email || !email.includes('@')) {
+    return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
+  }
+
+  const name = (body.name ?? '').trim() || email.split('@')[0];
+
+  // Skip duplicate — return ok silently so the UI still progresses
+  const { data: existing } = await supabase
+    .from('facebook_leads')
+    .select('id')
+    .eq('email', email)
+    .maybeSingle();
+
+  if (!existing) {
+    const { error: insertError } = await supabase.from('facebook_leads').insert({
+      email,
+      name,
+      source: 'free_report',
+      last_scheduled_index: 0,
+    });
+    if (insertError) {
+      console.error('free-report lead insert error:', insertError.message);
+      return NextResponse.json({ error: insertError.message }, { status: 500 });
+    }
+  }
+
+  // Add to Brevo list
+  await addContactToList(email, name, BREVO_LEADS_LIST_ID);
+
+  // Send personalised snapshot welcome email
+  const subject = `Your reputation score: ${body.health_score}/100 — here's what it means`;
+  await sendBrevoEmail(email, name, subject, welcomeEmailHtml(body));
+
+  return NextResponse.json({ ok: true });
+}

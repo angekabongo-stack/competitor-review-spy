@@ -32,6 +32,7 @@ export interface AnalysisRecord {
   business_data: BusinessAnalysis | null;
   competitors_data: BusinessAnalysis[] | null;
   follow_up_sent: boolean;
+  user_id?: string | null;
 }
 
 export interface CheckoutPayload {

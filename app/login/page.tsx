@@ -1,0 +1,115 @@
+'use client';
+
+import { useState, FormEvent } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
+
+function isValidEmail(val: string) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+}
+
+export default function LoginPage() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const router = useRouter();
+  const supabase = createSupabaseBrowserClient();
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+
+    if (!isValidEmail(email)) { setError('Please enter a valid email address.'); return; }
+    if (!password) { setError('Please enter your password.'); return; }
+
+    setLoading(true);
+    setError('');
+
+    const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
+
+    if (authError) {
+      setError(authError.message === 'Invalid login credentials'
+        ? 'Incorrect email or password.'
+        : authError.message);
+      setLoading(false);
+      return;
+    }
+
+    router.push('/dashboard');
+    router.refresh();
+  }
+
+  return (
+    <main className="min-h-screen bg-bg flex items-center">
+      <div className="w-full max-w-md mx-auto px-6 py-16">
+        <div className="mb-10">
+          <h1 className="font-heading text-5xl text-cream tracking-wide mb-3">
+            Welcome back
+          </h1>
+          <p className="text-cream-muted text-sm">
+            Log in to view your reports and dashboard.
+          </p>
+        </div>
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
+          <div>
+            <label className="block text-sm font-semibold text-cream mb-2">
+              Email
+            </label>
+            <input
+              type="email"
+              placeholder="you@yourbusiness.com"
+              value={email}
+              onChange={(e) => { setEmail(e.target.value); setError(''); }}
+              required
+              className="w-full bg-cream-faint border border-cream-border rounded-lg px-4 py-3 text-cream placeholder:text-cream-muted focus:outline-none focus:border-red-accent transition-colors text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-cream mb-2">
+              Password
+            </label>
+            <input
+              type="password"
+              placeholder="Your password"
+              value={password}
+              onChange={(e) => { setPassword(e.target.value); setError(''); }}
+              required
+              className="w-full bg-cream-faint border border-cream-border rounded-lg px-4 py-3 text-cream placeholder:text-cream-muted focus:outline-none focus:border-red-accent transition-colors text-sm"
+            />
+          </div>
+
+          {error && (
+            <div className="bg-red-accent/10 border border-red-accent/40 rounded-lg px-4 py-3">
+              <p className="text-red-accent text-sm">{error}</p>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-red-accent hover:bg-red-hover disabled:opacity-60 disabled:cursor-not-allowed text-white font-heading text-2xl tracking-widest py-5 rounded-lg transition-all duration-150 hover:shadow-[0_0_30px_rgba(255,50,50,0.35)] active:scale-[0.99] flex items-center justify-center gap-3"
+          >
+            {loading ? (
+              <>
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                Logging in…
+              </>
+            ) : (
+              'Log in'
+            )}
+          </button>
+
+          <p className="text-center text-cream-muted text-sm">
+            Don&apos;t have an account?{' '}
+            <Link href="/signup" className="text-red-accent hover:underline">
+              Sign up
+            </Link>
+          </p>
+        </form>
+      </div>
+    </main>
+  );
+}

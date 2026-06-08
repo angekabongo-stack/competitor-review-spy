@@ -3,6 +3,7 @@ import { stripe } from '@/lib/stripe';
 import { supabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
 import { sendResultsEmail, sendFollowUpEmail } from '@/lib/resend';
+import { sendWelcomeEmail } from '@/lib/brevo';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -60,10 +61,18 @@ export async function POST(req: NextRequest) {
       })
       .eq('id', analysisId);
 
-    // Send report emails
+    // Send report emails + welcome email (via Brevo)
     if (businessData) {
-      await sendResultsEmail(record.email, businessData, filteredCompetitors);
-      await sendFollowUpEmail(record.email, businessData.name);
+      const userName: string | undefined = record.user_id
+        ? (await supabase.auth.admin.getUserById(record.user_id))
+            .data?.user?.user_metadata?.name
+        : undefined;
+
+      await Promise.all([
+        sendResultsEmail(record.email, businessData, filteredCompetitors),
+        sendFollowUpEmail(record.email, businessData.name),
+        sendWelcomeEmail(record.email, userName),
+      ]);
 
       await supabase
         .from('analyses')

@@ -1,6 +1,37 @@
 const BREVO_FROM_EMAIL = 'hello@competitor-review-spy.com';
 const BREVO_FROM_NAME = 'Competitor Review Spy';
 
+export async function addContactToList(
+  email: string,
+  name: string,
+  listId: number
+): Promise<void> {
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) return;
+  const firstName = name || email.split('@')[0];
+  try {
+    const res = await fetch('https://api.brevo.com/v3/contacts', {
+      method: 'POST',
+      headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email,
+        attributes: { FIRSTNAME: firstName },
+        listIds: [listId],
+        updateEnabled: true,
+      }),
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      // 400 with "Contact already exist" is fine — updateEnabled handles it
+      if (!text.includes('Contact already exist')) {
+        console.error('Brevo addContactToList error:', text);
+      }
+    }
+  } catch (err) {
+    console.error('Brevo addContactToList error:', err);
+  }
+}
+
 export async function sendBrevoEmail(
   to: string,
   toName: string,

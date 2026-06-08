@@ -1,16 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { stripe } from '@/lib/stripe';
 import { supabase } from '@/lib/supabase';
+import { addContactToList } from '@/lib/brevo';
 import type { CheckoutPayload } from '@/lib/types';
+
+const BREVO_LEADS_LIST_ID = 3;
 
 export async function POST(req: NextRequest) {
   try {
-    const body = (await req.json()) as CheckoutPayload;
-    const { business_url, competitor_urls, industry, email } = body;
+    const body = (await req.json()) as CheckoutPayload & { user_id?: string };
+    const { business_url, competitor_urls, industry, email, user_id } = body;
 
     if (!business_url || !email || !competitor_urls?.length) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+
+    // Capture lead in Brevo before Stripe — catches checkout abandoners
+    addContactToList(email, email.split('@')[0], BREVO_LEADS_LIST_ID).catch(() => {});
 
     // Store pending record in Supabase
     const { data: record, error: dbError } = await supabase
@@ -21,6 +27,7 @@ export async function POST(req: NextRequest) {
         business_url,
         competitor_urls,
         status: 'pending_payment',
+        ...(user_id ? { user_id } : {}),
       })
       .select('id')
       .single();
@@ -53,7 +60,7 @@ export async function POST(req: NextRequest) {
       ],
       metadata: { analysis_id: record.id },
       customer_email: email,
-      success_url: `${baseUrl}/results?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/analyze`,
     });
 

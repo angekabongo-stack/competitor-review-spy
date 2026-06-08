@@ -45,10 +45,15 @@ interface NewPlace {
   reviews?: NewPlaceReview[];
 }
 
+function withTimeout(ms: number): AbortSignal {
+  return AbortSignal.timeout(ms);
+}
+
 async function searchPlace(query: string, key: string): Promise<string | null> {
   try {
     const res = await fetch(SEARCH_URL, {
       method: 'POST',
+      signal: withTimeout(8000),
       headers: {
         'Content-Type': 'application/json',
         'X-Goog-Api-Key': key,
@@ -71,6 +76,7 @@ async function searchPlace(query: string, key: string): Promise<string | null> {
 async function getPlaceDetails(placeId: string, key: string): Promise<NewPlace | null> {
   try {
     const res = await fetch(`${DETAIL_URL}/${placeId}`, {
+      signal: withTimeout(8000),
       headers: {
         'X-Goog-Api-Key': key,
         'X-Goog-FieldMask': DETAIL_MASK,
