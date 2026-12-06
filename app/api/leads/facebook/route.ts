@@ -1,11 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
 import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
+import { isEmail, sanitizePlain } from '@/lib/security';
+import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 const BREVO_LEADS_LIST_ID = 3;
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(`lead:${clientIp(req)}`, 5, 60_000);
+  if (!limited.ok) {
+    const blocked = rateLimitResponse(limited.retryAfter);
+    return NextResponse.json(blocked.body, { status: blocked.status, headers: blocked.headers });
+  }
+
   let body: Record<string, string>;
   try {
     body = await req.json();
@@ -14,11 +22,13 @@ export async function POST(req: NextRequest) {
   }
 
   const email = (body.email ?? '').trim().toLowerCase();
-  const name = (body.name ?? '').trim() || email.split('@')[0];
+  const name = sanitizePlain(body.name, 80) || email.split('@')[0];
 
-  if (!email || !email.includes('@')) {
+  if (!isEmail(email)) {
     return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
   }
+
+  const supabase = getServiceSupabase();
 
   // Skip duplicates silently
   const { data: existing } = await supabase
@@ -40,7 +50,7 @@ export async function POST(req: NextRequest) {
 
   if (insertError) {
     console.error('facebook lead insert error:', insertError.message);
-    return NextResponse.json({ error: insertError.message }, { status: 500 });
+    return NextResponse.json({ error: 'Could not save your email. Please try again.' }, { status: 500 });
   }
 
   // Add to Brevo contact list so subscriber counts are tracked

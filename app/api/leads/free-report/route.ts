@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
+import { clampNumber, escapeHtml, isEmail, safeHexColor, sanitizePlain } from '@/lib/security';
+import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 const BREVO_LEADS_LIST_ID = 3;
 const BASE_URL = 'https://competitor-review-spy.com';
@@ -20,8 +22,11 @@ interface SnapshotPayload {
 
 function welcomeEmailHtml(p: SnapshotPayload): string {
   const barWidth = Math.round(p.health_score);
-  const barColor = p.score_color;
-  const name = p.name || p.email.split('@')[0];
+  const barColor = safeHexColor(p.score_color);
+  const name = escapeHtml(p.name || p.email.split('@')[0]);
+  const businessName = escapeHtml(p.business_name);
+  const address = escapeHtml(p.formatted_address);
+  const scoreLabel = escapeHtml(p.score_label);
 
   return `<!DOCTYPE html>
 <html>
@@ -32,13 +37,13 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
     <h1 style="color:#FF3232;font-size:26px;font-weight:800;text-transform:uppercase;letter-spacing:2px;margin:0 0 6px;line-height:1.2">
       Your score: ${p.health_score}/100
     </h1>
-    <p style="color:rgba(245,242,235,0.5);font-size:13px;margin:0 0 28px;">${p.business_name} · ${p.formatted_address}</p>
+    <p style="color:rgba(245,242,235,0.5);font-size:13px;margin:0 0 28px;">${businessName} · ${address}</p>
 
     <!-- Score bar -->
     <div style="background:#111;border:1px solid rgba(245,242,235,0.1);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <span style="color:#F5F2EB;font-size:14px;font-weight:600;">Reputation Score</span>
-        <span style="color:${barColor};font-size:22px;font-weight:800;">${p.health_score}/100 — ${p.score_label}</span>
+        <span style="color:${barColor};font-size:22px;font-weight:800;">${p.health_score}/100, ${scoreLabel}</span>
       </div>
       <div style="background:#1a1a1a;border-radius:6px;height:10px;overflow:hidden;">
         <div style="width:${barWidth}%;height:100%;background:${barColor};border-radius:6px;"></div>
@@ -67,7 +72,7 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
       ${[
         "Your competitor's exact response rate vs yours",
         "How many reviews they're getting per month",
-        "Their reputation score — and the gap between you",
+        "Their reputation score - and the gap between you",
         "The 3 moves that close the gap fastest in your market",
       ].map(item => `
       <div style="display:flex;gap:10px;margin-bottom:10px;">
@@ -78,11 +83,11 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
 
     <!-- CTA -->
     <p style="color:rgba(245,242,235,0.6);font-size:14px;line-height:1.7;margin:0 0 16px;">
-      The full report pulls your competitor's live Google data and shows you side-by-side exactly where the gap is — and what to do first. One-time $9. 60 seconds to run.
+      The full report pulls your competitor's live Google data and shows you side-by-side exactly where the gap is - and what to do first. One-time $9. 60 seconds to run.
     </p>
     <a href="${BASE_URL}/analyze"
        style="display:block;text-align:center;background:#FF3232;color:#F5F2EB;text-decoration:none;padding:16px 28px;border-radius:6px;font-weight:800;font-size:15px;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;">
-      Get my competitor report — $9 →
+      Get my competitor report - $9 →
     </a>
     <p style="color:rgba(245,242,235,0.3);font-size:12px;text-align:center;margin:0 0 40px;">
       Secure payment via Stripe · One-time charge · No subscription
@@ -91,7 +96,7 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
     <div style="border-top:1px solid rgba(245,242,235,0.1);padding-top:20px;">
       <p style="color:rgba(245,242,235,0.3);font-size:11px;margin:0;">
         © ${new Date().getFullYear()} Competitor Review Spy · competitor-review-spy.com<br>
-        Unsubscribe anytime — reply "unsubscribe" to this email.
+        Unsubscribe anytime - reply "unsubscribe" to this email.
       </p>
     </div>
   </div>
@@ -100,6 +105,12 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
 }
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(`free-report:${clientIp(req)}`, 5, 60_000);
+  if (!limited.ok) {
+    const blocked = rateLimitResponse(limited.retryAfter);
+    return NextResponse.json(blocked.body, { status: blocked.status, headers: blocked.headers });
+  }
+
   let body: SnapshotPayload;
   try {
     body = await req.json();
@@ -108,13 +119,21 @@ export async function POST(req: NextRequest) {
   }
 
   const email = (body.email ?? '').trim().toLowerCase();
-  if (!email || !email.includes('@')) {
+  if (!isEmail(email)) {
     return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
   }
 
-  const name = (body.name ?? '').trim() || email.split('@')[0];
+  const name = sanitizePlain(body.name, 80) || email.split('@')[0];
+  body.health_score = clampNumber(body.health_score, 0, 100, 0);
+  body.total_reviews = clampNumber(body.total_reviews, 0, 1_000_000, 0);
+  body.avg_rating = clampNumber(body.avg_rating, 0, 5, 0);
+  body.reviews_per_month = clampNumber(body.reviews_per_month, 0, 10_000, 0);
+  body.business_name = sanitizePlain(body.business_name, 120);
+  body.formatted_address = sanitizePlain(body.formatted_address, 200);
+  body.score_label = sanitizePlain(body.score_label, 40);
+  const supabase = getServiceSupabase();
 
-  // Skip duplicate — return ok silently so the UI still progresses
+  // Skip duplicate - return ok silently so the UI still progresses
   const { data: existing } = await supabase
     .from('facebook_leads')
     .select('id')
@@ -130,7 +149,7 @@ export async function POST(req: NextRequest) {
     });
     if (insertError) {
       console.error('free-report lead insert error:', insertError.message);
-      return NextResponse.json({ error: insertError.message }, { status: 500 });
+      return NextResponse.json({ error: 'Could not save your email. Please try again.' }, { status: 500 });
     }
   }
 
@@ -138,7 +157,7 @@ export async function POST(req: NextRequest) {
   await addContactToList(email, name, BREVO_LEADS_LIST_ID);
 
   // Send personalised snapshot welcome email
-  const subject = `Your reputation score: ${body.health_score}/100 — here's what it means`;
+  const subject = `Your reputation score: ${body.health_score}/100, here is what it means`;
   await sendBrevoEmail(email, name, subject, welcomeEmailHtml(body));
 
   return NextResponse.json({ ok: true });

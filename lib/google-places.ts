@@ -1,6 +1,6 @@
 import type { BusinessAnalysis, ReviewSample } from './types';
 
-// Uses the Places API (New) — https://developers.google.com/maps/documentation/places/web-service/overview
+// Uses the Places API (New): https://developers.google.com/maps/documentation/places/web-service/overview
 // Enable "Places API (New)" in Google Cloud Console + ensure billing is active.
 
 const SEARCH_URL = 'https://places.googleapis.com/v1/places:searchText';
@@ -151,6 +151,7 @@ export async function fetchPlaceData(url: string): Promise<BusinessAnalysis | nu
     console.error('GOOGLE_PLACES_API_KEY is not set');
     return null;
   }
+  if (!url || url.length > 2000) return null;
 
   try {
     const query = extractSearchQuery(url);

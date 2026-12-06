@@ -15,7 +15,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const router = useRouter();
-  const supabase = createSupabaseBrowserClient();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -25,6 +24,15 @@ export default function LoginPage() {
 
     setLoading(true);
     setError('');
+
+    let supabase;
+    try {
+      supabase = createSupabaseBrowserClient();
+    } catch {
+      setError('Sign-in is unavailable right now. Please try again later.');
+      setLoading(false);
+      return;
+    }
 
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
 

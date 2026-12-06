@@ -1,8 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchPlaceData } from '@/lib/google-places';
 import { calcHealthScore, healthScoreLabel } from '@/lib/report-helpers';
+import { isHttpUrl } from '@/lib/security';
+import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(`places:${clientIp(req)}`, 8, 60_000);
+  if (!limited.ok) {
+    const blocked = rateLimitResponse(limited.retryAfter);
+    return NextResponse.json(blocked.body, { status: blocked.status, headers: blocked.headers });
+  }
+
   let business_url: string;
   try {
     const body = await req.json();
@@ -11,8 +19,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid request' }, { status: 400 });
   }
 
-  if (!business_url) {
-    return NextResponse.json({ error: 'business_url is required' }, { status: 400 });
+  if (!isHttpUrl(business_url)) {
+    return NextResponse.json({ error: 'A valid Google Maps URL is required' }, { status: 400 });
   }
 
   const data = await fetchPlaceData(business_url);

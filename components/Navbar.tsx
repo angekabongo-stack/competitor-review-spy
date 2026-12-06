@@ -2,34 +2,38 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
-import type { User } from '@supabase/supabase-js';
+import type { SupabaseClient, User } from '@supabase/supabase-js';
 
 export default function Navbar() {
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(false);
   const router = useRouter();
-  const supabase = createSupabaseBrowserClient();
+  const supabaseRef = useRef<SupabaseClient | null>(null);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => {
-      setUser(user);
+    let subscription: { unsubscribe: () => void } | null = null;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      supabaseRef.current = supabase;
+      supabase.auth.getUser().then(({ data: { user } }) => {
+        setUser(user);
+        setReady(true);
+      });
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+        setUser(session?.user ?? null);
+      });
+      subscription = data.subscription;
+    } catch {
       setReady(true);
-    });
+    }
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user ?? null);
-    });
-
-    return () => subscription.unsubscribe();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    return () => subscription?.unsubscribe();
   }, []);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
+    await supabaseRef.current?.auth.signOut();
     router.push('/');
     router.refresh();
   }

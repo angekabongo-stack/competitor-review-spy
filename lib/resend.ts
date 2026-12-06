@@ -1,5 +1,6 @@
 import { Resend } from 'resend';
 import type { BusinessAnalysis } from './types';
+import { escapeHtml, sanitizePlain } from './security';
 import {
   calcHealthScore,
   healthScoreLabel,
@@ -12,8 +13,13 @@ import {
   rankColor,
 } from './report-helpers';
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@competitor-review-spy.com';
+
+function getResend(): Resend {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error('RESEND_API_KEY must be set');
+  return new Resend(key);
+}
 
 // ─── Main report email ────────────────────────────────────────────────────────
 function resultsEmailHtml(
@@ -34,7 +40,7 @@ function resultsEmailHtml(
     const cScore = calcHealthScore(c);
     return `
     <tr style="border-bottom:1px solid #1e1e1e;">
-      <td style="padding:13px 16px;color:#F5F2EB;font-weight:600;font-size:13px;">${c.name}</td>
+      <td style="padding:13px 16px;color:#F5F2EB;font-weight:600;font-size:13px;">${escapeHtml(c.name)}</td>
       <td style="padding:13px 16px;text-align:center;">
         <span style="color:#3ECF8E;font-weight:700;font-size:15px;">${cScore}</span>
         <span style="color:rgba(245,242,235,0.4);font-size:11px;">/100</span>
@@ -61,7 +67,7 @@ function resultsEmailHtml(
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
         <div style="width:10px;height:10px;border-radius:50%;background:#FF3232;"></div>
         <h3 style="margin:0;font-size:12px;color:#FF3232;text-transform:uppercase;letter-spacing:2px;font-weight:700;">
-          ${unanswered.length} Unanswered Negative Review${unanswered.length > 1 ? 's' : ''} — Costing You Customers Now
+          ${unanswered.length} Unanswered Negative Review${unanswered.length > 1 ? 's' : ''}: costing you customers now
         </h3>
       </div>
       ${unanswered.map(r => `
@@ -70,11 +76,11 @@ function resultsEmailHtml(
             <span style="color:#facc15;font-size:13px;">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
             <span style="color:rgba(245,242,235,0.35);font-size:11px;">${r.relative_time_description} · No response</span>
           </div>
-          <p style="margin:0;color:rgba(245,242,235,0.7);font-size:13px;line-height:1.6;font-style:italic;">"${r.text ? r.text.slice(0, 180) + (r.text.length > 180 ? '…' : '') : 'No text provided.'}"</p>
-          <p style="margin:6px 0 0;color:rgba(245,242,235,0.35);font-size:11px;">— ${r.author_name}</p>
+          <p style="margin:0;color:rgba(245,242,235,0.7);font-size:13px;line-height:1.6;font-style:italic;">"${r.text ? escapeHtml(r.text.slice(0, 180)) + (r.text.length > 180 ? '…' : '') : 'No text provided.'}"</p>
+          <p style="margin:6px 0 0;color:rgba(245,242,235,0.35);font-size:11px;">${escapeHtml(r.author_name)}</p>
         </div>`).join('')}
       <p style="color:rgba(245,242,235,0.5);font-size:12px;margin:10px 0 0;line-height:1.6;">
-        Every future customer who reads these reviews also sees your silence. A professional reply — even two sentences — turns a liability into proof that you care.
+        Every future customer who reads these reviews also sees your silence. A professional reply - even two sentences - turns a liability into proof that you care.
       </p>
     </div>` : '';
 
@@ -100,7 +106,7 @@ function resultsEmailHtml(
   return `<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Your Competitor Review Report — ${business.name}</title></head>
+<title>Your Competitor Review Report: ${escapeHtml(business.name)}</title></head>
 <body style="margin:0;padding:0;background:#080808;font-family:'DM Sans',Arial,sans-serif;color:#F5F2EB;">
 <div style="max-width:640px;margin:0 auto;padding:40px 20px;">
 
@@ -108,7 +114,7 @@ function resultsEmailHtml(
   <div style="margin-bottom:32px;">
     <p style="margin:0 0 4px;font-size:11px;color:rgba(245,242,235,0.4);text-transform:uppercase;letter-spacing:2px;">Competitor Review Spy</p>
     <h1 style="margin:0 0 6px;font-size:26px;font-weight:800;color:#F5F2EB;letter-spacing:-0.3px;">Your Review Intelligence Report</h1>
-    <p style="margin:0;color:rgba(245,242,235,0.5);font-size:13px;">${business.name} · ${business.formatted_address}</p>
+    <p style="margin:0;color:rgba(245,242,235,0.5);font-size:13px;">${escapeHtml(business.name)} · ${escapeHtml(business.formatted_address)}</p>
   </div>
 
   <!-- ① HEALTH SCORE -->
@@ -167,7 +173,7 @@ function resultsEmailHtml(
       <tbody>
         <tr style="background:#0d0d0d;border-bottom:1px solid #222;">
           <td style="padding:13px 16px;">
-            <span style="color:#F5F2EB;font-weight:700;">${business.name}</span>
+            <span style="color:#F5F2EB;font-weight:700;">${escapeHtml(business.name)}</span>
             <span style="display:inline-block;background:#FF3232;color:#fff;font-size:9px;font-weight:700;padding:2px 5px;border-radius:3px;margin-left:6px;text-transform:uppercase;">YOU</span>
           </td>
           <td style="padding:13px 16px;text-align:center;">
@@ -197,7 +203,7 @@ function resultsEmailHtml(
       To reach <span style="color:#3ECF8E;">90% response rate</span>: respond to <span style="color:#FF3232;">${catchUp.responsesNeeded} more reviews</span>
     </p>
     <p style="margin:0;color:rgba(245,242,235,0.5);font-size:13px;">
-      At 5 responses per day that's <strong style="color:#F5F2EB;">${catchUp.weeksAt5PerWeek} week${catchUp.weeksAt5PerWeek !== 1 ? 's' : ''}</strong> to unlock the 90% threshold — where Google Maps visibility jumps by 23%.
+      At 5 responses per day that's <strong style="color:#F5F2EB;">${catchUp.weeksAt5PerWeek} week${catchUp.weeksAt5PerWeek !== 1 ? 's' : ''}</strong> to unlock the 90% threshold - where Google Maps visibility jumps by 23%.
     </p>
   </div>` : ''}
 
@@ -232,10 +238,10 @@ function resultsEmailHtml(
     <p style="margin:0 0 6px;font-size:11px;color:#FF3232;text-transform:uppercase;letter-spacing:2px;">Skip the manual work</p>
     <h3 style="margin:0 0 12px;font-size:18px;color:#F5F2EB;font-weight:700;">Automate every review response in minutes</h3>
     <p style="margin:0 0 18px;color:rgba(245,242,235,0.7);font-size:14px;line-height:1.7;">
-      ReviewReplyAI writes personalised, on-brand replies to every Google review — so your response rate never slips again. Most businesses go from 38% to 95%+ in the first week.
+      ReviewReplyAI writes personalised, on-brand replies to every Google review - so your response rate never slips again. Most businesses go from 38% to 95%+ in the first week.
     </p>
     <ul style="margin:0 0 20px;padding:0 0 0 0;list-style:none;">
-      ${['Responds within minutes of every new review', 'Sounds like you — not a bot', 'Directly improves your Google Maps ranking'].map(item =>
+      ${['Responds within minutes of every new review', 'Sounds like you - not a bot', 'Directly improves your Google Maps ranking'].map(item =>
         `<li style="color:rgba(245,242,235,0.7);font-size:13px;padding:4px 0;display:flex;align-items:center;gap:8px;">
           <span style="color:#3ECF8E;font-weight:700;">✓</span> ${item}
         </li>`).join('')}
@@ -267,12 +273,12 @@ function followUpEmailHtml(businessName: string): string {
       5 Ways to Close the Review Gap
     </h1>
     <p style="color:rgba(245,242,235,0.6);margin:0 0 32px;">
-      Hi ${businessName} — here are the highest-leverage moves to outrank your competitors on Google reviews.
+      Hi ${escapeHtml(businessName)}, here are the highest-leverage moves to outrank your competitors on Google reviews.
     </p>
     ${[
-      ['Ask at the right moment', 'Request a review immediately after a positive interaction — delivery, checkout, or service completion. Strike while the sentiment is hot.'],
+      ['Ask at the right moment', 'Request a review immediately after a positive interaction - delivery, checkout, or service completion. Strike while the sentiment is hot.'],
       ['Text > email for review requests', 'SMS review requests convert at 3–5× the rate of email. Keep it short: "Hi [Name], glad we could help! Mind leaving us a quick Google review? [link]"'],
-      ['Respond to every review within 24 h', 'Google\'s algorithm rewards businesses that engage with reviews. Responding also shows prospective customers you care — and turns neutral reviews into repeat business.'],
+      ['Respond to every review within 24 h', 'Google\'s algorithm rewards businesses that engage with reviews. Responding also shows prospective customers you care - and turns neutral reviews into repeat business.'],
       ['Make it frictionless', 'Create a short.link or QR code directly to your Google review form. Put it on receipts, packaging, and your email signature.'],
       ['Turn 3-star reviews into 5-star ones', 'Reply privately to unhappy customers, resolve the issue, then gently ask if they\'d update their review. Many will.'],
     ].map(([title, body], i) => `
@@ -281,7 +287,7 @@ function followUpEmailHtml(businessName: string): string {
         <p style="color:rgba(245,242,235,0.7);margin:0;font-size:14px;line-height:1.7;">${body}</p>
       </div>`).join('')}
     <div style="background:#1a0000;border:1px solid #FF3232;border-radius:8px;padding:24px;margin-top:32px;">
-      <p style="color:#F5F2EB;margin:0 0 12px;font-weight:700;">Skip the manual work — automate review responses in minutes.</p>
+      <p style="color:#F5F2EB;margin:0 0 12px;font-weight:700;">Skip the manual work - automate review responses in minutes.</p>
       <a href="https://reviewreplyai.ca" style="display:inline-block;background:#FF3232;color:#F5F2EB;text-decoration:none;padding:12px 24px;border-radius:4px;font-weight:700;font-size:14px;letter-spacing:1px;text-transform:uppercase;">
         Start with ReviewReplyAI →
       </a>
@@ -301,10 +307,10 @@ export async function sendResultsEmail(
   competitors: BusinessAnalysis[]
 ): Promise<void> {
   try {
-    await resend.emails.send({
+    await getResend().emails.send({
       from: FROM,
       to,
-      subject: `Your Review Intelligence Report is Ready — ${business.name}`,
+      subject: `Your Review Intelligence Report is Ready: ${sanitizePlain(business.name)}`,
       html: resultsEmailHtml(business, competitors),
     });
   } catch (err) {
@@ -318,6 +324,7 @@ export async function sendFollowUpEmail(
 ): Promise<void> {
   const scheduledAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
   try {
+    const resend = getResend();
     await resend.emails.send({
       from: FROM,
       to,

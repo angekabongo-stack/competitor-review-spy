@@ -1,25 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
 import { Resend } from 'resend';
+import { getServiceSupabase } from '@/lib/supabase';
 import { BUYERS_SEQUENCE, LEADS_SEQUENCE, type ListType } from '@/lib/email-sequences';
 import { sendBrevoEmail } from '@/lib/brevo';
 import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
+import { bearerAuthorized } from '@/lib/security';
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@competitor-review-spy.com';
 const FROM_NAME = 'ReviewReply AI';
 
-// Vercel Cron calls this with a secret to prevent abuse
-function isAuthorized(req: NextRequest): boolean {
-  const auth = req.headers.get('authorization');
-  return auth === `Bearer ${process.env.CRON_SECRET}`;
+function getResend(): Resend {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error('RESEND_API_KEY must be set');
+  return new Resend(key);
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!bearerAuthorized(req, 'CRON_SECRET')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
+  const supabase = getServiceSupabase();
+  const resend = getResend();
   const now = new Date();
 
   // Fetch all active subscribers not yet finished with their sequence

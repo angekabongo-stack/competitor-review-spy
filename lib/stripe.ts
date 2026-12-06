@@ -1,5 +1,13 @@
 import Stripe from 'stripe';
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: '2023-10-16',
-});
+let cached: Stripe | null = null;
+
+/** Created on first use so `next build` does not require a Stripe key. */
+export function getStripe(): Stripe {
+  if (!cached) {
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (!key) throw new Error('STRIPE_SECRET_KEY must be set');
+    cached = new Stripe(key, { apiVersion: '2023-10-16' });
+  }
+  return cached;
+}

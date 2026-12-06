@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
-import { supabase as adminSupabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 
 export default async function DashboardPage() {
   const supabase = createSupabaseServerClient();
@@ -14,9 +14,9 @@ export default async function DashboardPage() {
   const name: string = user.user_metadata?.name || user.email?.split('@')[0] || 'there';
 
   // Fetch all analyses linked to this user
-  const { data: analyses } = await adminSupabase
+  const { data: analyses } = await getServiceSupabase()
     .from('analyses')
-    .select('id, created_at, industry, status, business_data, business_url')
+    .select('id, created_at, industry, status, business_data, business_url, stripe_session_id')
     .eq('user_id', user.id)
     .neq('status', 'pending_payment')
     .order('created_at', { ascending: false });
@@ -35,7 +35,7 @@ export default async function DashboardPage() {
             <h1 className="font-heading text-5xl text-cream tracking-wide">{name}</h1>
           </div>
           <Link
-            href="/signup"
+            href="/analyze"
             className="inline-flex items-center gap-2 bg-red-accent hover:bg-red-hover text-white font-heading text-xl tracking-widest px-6 py-3 rounded-lg transition-all duration-150 hover:shadow-[0_0_30px_rgba(255,50,50,0.35)]"
           >
             + New Report
@@ -78,7 +78,7 @@ export default async function DashboardPage() {
               Generate a review reply
             </h2>
             <p className="text-cream-muted text-sm leading-relaxed">
-              ReviewReplyAI writes personalised, on-brand replies to every Google review — so
+              ReviewReplyAI writes personalised, on-brand replies to every Google review - so
               you always respond within minutes, not days.
             </p>
           </div>
@@ -100,7 +100,7 @@ export default async function DashboardPage() {
             <div className="border border-cream-border rounded-xl p-10 text-center">
               <p className="text-cream-muted mb-4">No reports yet.</p>
               <Link
-                href="/signup"
+                href="/analyze"
                 className="inline-flex items-center gap-2 bg-red-accent hover:bg-red-hover text-white font-heading text-xl tracking-widest px-6 py-3 rounded-lg transition-colors"
               >
                 Run your first report →
@@ -130,6 +130,14 @@ export default async function DashboardPage() {
                     </div>
                     <div className="flex items-center gap-3">
                       <StatusBadge status={record.status} />
+                      {record.stripe_session_id ? (
+                        <Link
+                          href={`/results?session_id=${encodeURIComponent(record.stripe_session_id)}`}
+                          className="text-sm font-semibold text-red-accent hover:text-cream transition-colors"
+                        >
+                          View report
+                        </Link>
+                      ) : null}
                     </div>
                   </div>
                 );

@@ -22,7 +22,7 @@ export async function addContactToList(
     });
     if (!res.ok) {
       const text = await res.text();
-      // 400 with "Contact already exist" is fine — updateEnabled handles it
+      // 400 with "Contact already exist" is fine - updateEnabled handles it
       if (!text.includes('Contact already exist')) {
         console.error('Brevo addContactToList error:', text);
       }
@@ -40,7 +40,7 @@ export async function sendBrevoEmail(
 ): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
-    console.warn('BREVO_API_KEY not set — skipping email');
+    console.warn('BREVO_API_KEY not set - skipping email');
     return;
   }
   try {
@@ -65,7 +65,7 @@ export async function sendBrevoEmail(
 export async function sendWelcomeEmail(to: string, name?: string): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
-    console.warn('BREVO_API_KEY not set — skipping welcome email');
+    console.warn('BREVO_API_KEY not set - skipping welcome email');
     return;
   }
 
@@ -81,7 +81,7 @@ export async function sendWelcomeEmail(to: string, name?: string): Promise<void>
       body: JSON.stringify({
         sender: { name: BREVO_FROM_NAME, email: BREVO_FROM_EMAIL },
         to: [{ email: to, name: displayName }],
-        subject: 'Welcome to Competitor Review Spy — your report is on its way',
+        subject: 'Welcome to Competitor Review Spy - your report is on its way',
         htmlContent: welcomeEmailHtml(displayName),
       }),
     });

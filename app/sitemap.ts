@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 
 const BASE = 'https://competitor-review-spy.com';
 
@@ -11,7 +11,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const { data: posts } = await supabase
+    const { data: posts } = await getServiceSupabase()
       .from('blog_posts')
       .select('slug, updated_at')
       .eq('published', true)

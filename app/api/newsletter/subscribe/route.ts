@@ -1,9 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
 import { Resend } from 'resend';
+import { getServiceSupabase } from '@/lib/supabase';
+import { isEmail, sanitizePlain } from '@/lib/security';
+import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
-const resend = new Resend(process.env.RESEND_API_KEY!);
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@competitor-review-spy.com';
+
+function getResend(): Resend {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error('RESEND_API_KEY must be set');
+  return new Resend(key);
+}
 
 async function addToBrevo(email: string, source: string) {
   const apiKey = process.env.BREVO_API_KEY;
@@ -18,7 +25,7 @@ async function addToBrevo(email: string, source: string) {
       attributes: { SOURCE: source },
       updateEnabled: true,
     }),
-  }).catch(() => {/* non-fatal — log in production monitoring */});
+  }).catch(() => {/* non-fatal - log in production monitoring */});
 }
 
 const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
@@ -36,13 +43,13 @@ const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
         </ul>
         <p style="color:rgba(245,242,235,0.7);line-height:1.7;margin:0 0 24px">
           You don't have to guess where you stand vs your top competitor.<br><br>
-          For $9, you get a full side-by-side breakdown — response rate, review count, star rating, and more. Live Google data. No guessing.
+          For $9, you get a full side-by-side breakdown - response rate, review count, star rating, and more. Live Google data. No guessing.
         </p>
         <a href="https://competitor-review-spy.com/analyze" style="display:inline-block;background:#FF3232;color:white;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px">
           Get my $9 competitor report →
         </a>
         <p style="color:rgba(245,242,235,0.3);font-size:11px;margin-top:32px">
-          Unsubscribe anytime — reply "unsubscribe" to this email.
+          Unsubscribe anytime - reply "unsubscribe" to this email.
         </p>
       </div>`,
   },
@@ -55,43 +62,51 @@ const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
         <h2 style="color:#F5F2EB;font-size:18px;margin:0 0 12px">Your first tip: Response rate moves rankings</h2>
         <p style="color:rgba(245,242,235,0.7);line-height:1.7;margin:0 0 24px">
           Google has confirmed that responding to reviews improves local search visibility. Yet most small businesses respond to fewer than 30% of their reviews.<br><br>
-          The businesses ranking at the top of Google Maps typically respond to 70–85% of reviews — including negative ones. Start there.
+          The businesses ranking at the top of Google Maps typically respond to 70–85% of reviews - including negative ones. Start there.
         </p>
         <a href="https://competitor-review-spy.com/analyze" style="display:inline-block;background:#FF3232;color:white;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px">
           Compare your reviews to competitors →
         </a>
         <p style="color:rgba(245,242,235,0.3);font-size:11px;margin-top:32px">
-          Unsubscribe anytime — reply "unsubscribe" to this email.
+          Unsubscribe anytime - reply "unsubscribe" to this email.
         </p>
       </div>`,
   },
 };
 
 export async function POST(req: NextRequest) {
+  const limited = rateLimit(`newsletter:${clientIp(req)}`, 5, 60_000);
+  if (!limited.ok) {
+    const blocked = rateLimitResponse(limited.retryAfter);
+    return NextResponse.json(blocked.body, { status: blocked.status, headers: blocked.headers });
+  }
+
   try {
     const { email, source } = await req.json();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isEmail(String(email ?? '').trim().toLowerCase())) {
       return NextResponse.json({ error: 'Invalid email' }, { status: 400 });
     }
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const resolvedSource = sanitizePlain(source ?? 'crs-blog', 40) || 'crs-blog';
+    const supabase = getServiceSupabase();
+    const resend = getResend();
 
-    const resolvedSource = source ?? 'crs-blog';
-
-    // Store in Supabase — non-fatal if table missing or duplicate
+    // Store in Supabase - non-fatal if table missing or duplicate
     const { error: dbError } = await supabase
       .from('newsletter_subscribers')
-      .upsert({ email, source: resolvedSource }, { onConflict: 'email,source' });
+      .upsert({ email: normalizedEmail, source: resolvedSource }, { onConflict: 'email,source' });
     if (dbError) console.warn('newsletter_subscribers upsert:', dbError.message);
 
     // Add to Brevo for fb-ad leads so Brevo automation sequences can take over
     if (resolvedSource === 'fb-ad') {
-      await addToBrevo(email, resolvedSource);
+      await addToBrevo(normalizedEmail, resolvedSource);
 
-      // Enroll in 60-day leads drip sequence — first email sends on day 2
+      // Enroll in 60-day leads drip sequence - first email sends on day 2
       const firstEmailAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
       await supabase
         .from('email_sequences')
         .upsert(
-          { email, list_type: 'leads', next_send_at: firstEmailAt.toISOString() },
+          { email: normalizedEmail, list_type: 'leads', next_send_at: firstEmailAt.toISOString() },
           { onConflict: 'email,list_type' }
         )
         .then(({ error }) => {
@@ -100,7 +115,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { subject, html } = WELCOME_EMAILS[resolvedSource] ?? WELCOME_EMAILS.default;
-    await resend.emails.send({ from: `ReviewReply AI <${FROM}>`, to: email, subject, html });
+    await resend.emails.send({ from: `ReviewReply AI <${FROM}>`, to: normalizedEmail, subject, html });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

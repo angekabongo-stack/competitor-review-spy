@@ -1,22 +1,53 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
-import { supabase } from '@/lib/supabase';
+import { getStripe } from '@/lib/stripe';
+import { getServiceSupabase } from '@/lib/supabase';
+import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { addContactToList } from '@/lib/brevo';
 import type { CheckoutPayload } from '@/lib/types';
+import { isEmail, isHttpUrl, safeAppBaseUrl, sanitizePlain } from '@/lib/security';
+import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 const BREVO_LEADS_LIST_ID = 3;
 
-export async function POST(req: NextRequest) {
+async function signedInUserId(): Promise<string | null> {
   try {
-    const body = (await req.json()) as CheckoutPayload & { user_id?: string };
-    const { business_url, competitor_urls, industry, email, user_id } = body;
+    const authClient = createSupabaseServerClient();
+    const { data } = await authClient.auth.getUser();
+    return data.user?.id ?? null;
+  } catch {
+    return null;
+  }
+}
 
-    if (!business_url || !email || !competitor_urls?.length) {
+export async function POST(req: NextRequest) {
+  const limited = rateLimit(`checkout:${clientIp(req)}`, 8, 60_000);
+  if (!limited.ok) {
+    const blocked = rateLimitResponse(limited.retryAfter);
+    return NextResponse.json(blocked.body, { status: blocked.status, headers: blocked.headers });
+  }
+
+  try {
+    const body = (await req.json()) as CheckoutPayload;
+    const business_url = (body.business_url ?? '').trim();
+    const email = (body.email ?? '').trim().toLowerCase();
+    const industry = sanitizePlain(body.industry ?? '', 80);
+    const competitor_urls = Array.isArray(body.competitor_urls)
+      ? body.competitor_urls.map((url) => String(url).trim()).filter(Boolean).slice(0, 3)
+      : [];
+
+    if (!isHttpUrl(business_url) || !isEmail(email) || competitor_urls.length === 0) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
+    if (competitor_urls.some((url) => !isHttpUrl(url))) {
+      return NextResponse.json({ error: 'Competitor URLs must be valid http(s) links' }, { status: 400 });
+    }
 
-    // Capture lead in Brevo before Stripe — catches checkout abandoners
+    // Capture lead in Brevo before Stripe. This also catches checkout abandoners.
     addContactToList(email, email.split('@')[0], BREVO_LEADS_LIST_ID).catch(() => {});
+
+    // Only attach a user id from the signed-in session. Never trust one from the body.
+    const user_id = await signedInUserId();
+    const supabase = getServiceSupabase();
 
     // Store pending record in Supabase
     const { data: record, error: dbError } = await supabase
@@ -37,10 +68,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Database error' }, { status: 500 });
     }
 
-    // Derive baseUrl from the incoming request so it works on any domain (local, preview, prod)
-    const host = req.headers.get('host') ?? 'localhost:3000';
-    const proto = req.headers.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https');
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL ?? `${proto}://${host}`;
+    const baseUrl = safeAppBaseUrl(req);
+    const stripe = getStripe();
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
@@ -51,7 +80,7 @@ export async function POST(req: NextRequest) {
             product_data: {
               name: 'Competitor Review Spy Report',
               description:
-                'Full Google review analysis vs. up to 3 competitors — ratings, response rate, volume & more.',
+                'Full Google review analysis vs. up to 3 competitors: ratings, response rate, volume, and more.',
             },
             unit_amount: 900,
           },
