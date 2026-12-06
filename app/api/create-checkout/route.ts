@@ -46,22 +46,39 @@ export async function POST(req: NextRequest) {
     addContactToList(email, email.split('@')[0], BREVO_LEADS_LIST_ID).catch(() => {});
 
     // Only attach a user id from the signed-in session. Never trust one from the body.
+    // If analyses.user_id does not exist yet, retry without it so checkout still starts.
     const user_id = await signedInUserId();
     const supabase = getServiceSupabase();
+    const row = {
+      email,
+      industry,
+      business_url,
+      competitor_urls,
+      status: 'pending_payment',
+    };
 
-    // Store pending record in Supabase
-    const { data: record, error: dbError } = await supabase
-      .from('analyses')
-      .insert({
-        email,
-        industry,
-        business_url,
-        competitor_urls,
-        status: 'pending_payment',
-        ...(user_id ? { user_id } : {}),
-      })
-      .select('id')
-      .single();
+    let record: { id: string } | null = null;
+    let dbError: { message: string } | null = null;
+
+    if (user_id) {
+      const first = await supabase
+        .from('analyses')
+        .insert({ ...row, user_id })
+        .select('id')
+        .single();
+      record = first.data;
+      dbError = first.error;
+      if (dbError || !record) {
+        console.warn('analyses insert with user_id failed, retrying without it:', dbError?.message);
+        const retry = await supabase.from('analyses').insert(row).select('id').single();
+        record = retry.data;
+        dbError = retry.error;
+      }
+    } else {
+      const first = await supabase.from('analyses').insert(row).select('id').single();
+      record = first.data;
+      dbError = first.error;
+    }
 
     if (dbError || !record) {
       console.error('Supabase insert error:', dbError);

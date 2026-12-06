@@ -141,15 +141,22 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
 
   if (!existing) {
-    const { error: insertError } = await supabase.from('facebook_leads').insert({
+    let { error: insertError } = await supabase.from('facebook_leads').insert({
       email,
       name,
       source: 'free_report',
       last_scheduled_index: 0,
     });
     if (insertError) {
-      console.error('free-report lead insert error:', insertError.message);
-      return NextResponse.json({ error: 'Could not save your email. Please try again.' }, { status: 500 });
+      const retry = await supabase.from('facebook_leads').insert({
+        email,
+        name,
+        source: 'free_report',
+      });
+      insertError = retry.error;
+    }
+    if (insertError) {
+      console.error('free-report lead insert skipped:', insertError.message);
     }
   }
 

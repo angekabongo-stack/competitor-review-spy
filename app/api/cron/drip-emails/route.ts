@@ -32,18 +32,15 @@ export async function GET(req: NextRequest) {
     .lte('next_send_at', now.toISOString());
 
   if (error) {
-    console.error('drip-emails: fetch error', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('drip-emails: email_sequences unavailable:', error.message);
   }
 
-  if (!subscribers || subscribers.length === 0) {
-    return NextResponse.json({ sent: 0, message: 'No emails due' });
-  }
+  const due = error ? [] : (subscribers ?? []);
 
   let sent = 0;
   let failed = 0;
 
-  for (const sub of subscribers) {
+  for (const sub of due) {
     const listType = sub.list_type as ListType;
     const sequence = listType === 'buyers' ? BUYERS_SEQUENCE : LEADS_SEQUENCE;
 
@@ -128,7 +125,7 @@ export async function GET(req: NextRequest) {
   }
 
   return NextResponse.json({
-    resend: { sent, failed, total: subscribers.length },
+    resend: { sent, failed, total: due.length, skipped: Boolean(error) },
     brevo: { sent: fbSent, failed: fbFailed, total: (fbQueue ?? []).length },
   });
 }

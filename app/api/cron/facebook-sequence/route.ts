@@ -28,8 +28,8 @@ export async function GET(req: NextRequest) {
     .eq('unsubscribed', false);
 
   if (error) {
-    console.error('facebook-sequence cron error:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('facebook-sequence cron skipped:', error.message);
+    return NextResponse.json({ scheduled: 0, skipped: true });
   }
 
   if (!leads || leads.length === 0) {

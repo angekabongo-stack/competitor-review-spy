@@ -13,13 +13,26 @@ export default async function DashboardPage() {
 
   const name: string = user.user_metadata?.name || user.email?.split('@')[0] || 'there';
 
-  // Fetch all analyses linked to this user
-  const { data: analyses } = await getServiceSupabase()
+  // Prefer user_id. If that column is not on the table yet, match the account email.
+  const columns = 'id, created_at, industry, status, business_data, business_url, stripe_session_id';
+  const db = getServiceSupabase();
+  let { data: analyses, error: listError } = await db
     .from('analyses')
-    .select('id, created_at, industry, status, business_data, business_url, stripe_session_id')
+    .select(columns)
     .eq('user_id', user.id)
     .neq('status', 'pending_payment')
     .order('created_at', { ascending: false });
+
+  if (listError && user.email) {
+    console.warn('dashboard user_id query failed, falling back to email:', listError.message);
+    const fallback = await db
+      .from('analyses')
+      .select(columns)
+      .eq('email', user.email)
+      .neq('status', 'pending_payment')
+      .order('created_at', { ascending: false });
+    analyses = fallback.data;
+  }
 
   const reportsUsed = analyses?.length ?? 0;
   const plan = 'Starter';

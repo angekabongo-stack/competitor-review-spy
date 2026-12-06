@@ -101,12 +101,16 @@ export async function POST(req: NextRequest) {
         if (error) console.warn('email_sequences enroll buyers:', error.message);
       });
 
-    // Remove from leads sequence if they were a lead first
+    // Remove from leads sequence if they were a lead first.
+    // Missing table is non-fatal: the paid report was already stored and emailed.
     await supabase
       .from('email_sequences')
       .update({ unsubscribed: true })
       .eq('email', record.email)
-      .eq('list_type', 'leads');
+      .eq('list_type', 'leads')
+      .then(({ error: unsubError }) => {
+        if (unsubError) console.warn('email_sequences unsubscribe leads:', unsubError.message);
+      });
   }
 
   return NextResponse.json({ received: true });

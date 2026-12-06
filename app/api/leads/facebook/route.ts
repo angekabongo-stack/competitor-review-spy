@@ -41,16 +41,23 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const { error: insertError } = await supabase.from('facebook_leads').insert({
+  let { error: insertError } = await supabase.from('facebook_leads').insert({
     email,
     name,
     source: 'facebook_ad',
     last_scheduled_index: -1,
   });
+  if (insertError) {
+    const retry = await supabase.from('facebook_leads').insert({
+      email,
+      name,
+      source: 'facebook_ad',
+    });
+    insertError = retry.error;
+  }
 
   if (insertError) {
-    console.error('facebook lead insert error:', insertError.message);
-    return NextResponse.json({ error: 'Could not save your email. Please try again.' }, { status: 500 });
+    console.error('facebook lead insert skipped:', insertError.message);
   }
 
   // Add to Brevo contact list so subscriber counts are tracked
