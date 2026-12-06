@@ -1,11 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 import { FACEBOOK_POOL } from '@/lib/email-sequences/facebook-pool';
-
-function isAuthorized(req: NextRequest): boolean {
-  const auth = req.headers.get('authorization');
-  return auth === `Bearer ${process.env.CRON_SECRET}`;
-}
+import { bearerAuthorized } from '@/lib/security';
 
 // Returns the next Mon, Wed, Fri at 15:00 UTC (10 AM EST) after a Sunday run.
 function upcomingSlots(): Date[] {
@@ -19,9 +15,11 @@ function upcomingSlots(): Date[] {
 }
 
 export async function GET(req: NextRequest) {
-  if (!isAuthorized(req)) {
+  if (!bearerAuthorized(req, 'CRON_SECRET')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
+
+  const supabase = getServiceSupabase();
 
   // Fetch all active leads
   const { data: leads, error } = await supabase
@@ -30,8 +28,8 @@ export async function GET(req: NextRequest) {
     .eq('unsubscribed', false);
 
   if (error) {
-    console.error('facebook-sequence cron error:', error.message);
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error('facebook-sequence cron skipped:', error.message);
+    return NextResponse.json({ scheduled: 0, skipped: true });
   }
 
   if (!leads || leads.length === 0) {

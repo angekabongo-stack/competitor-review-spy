@@ -1,7 +1,7 @@
 import { notFound, redirect } from 'next/navigation';
 import Link from 'next/link';
-import { stripe } from '@/lib/stripe';
-import { supabase } from '@/lib/supabase';
+import { getStripe } from '@/lib/stripe';
+import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
 import { sendResultsEmail, sendFollowUpEmail } from '@/lib/resend';
 import ComparisonTable from '@/components/ComparisonTable';
@@ -18,7 +18,7 @@ async function getOrFetchAnalysis(
   analysisId: string,
   record: AnalysisRecord
 ): Promise<{ business: BusinessAnalysis; competitors: BusinessAnalysis[] } | null> {
-  // Data already fetched — return from DB
+  // Data already fetched - return from DB
   if (record.business_data && record.competitors_data) {
     return {
       business: record.business_data,
@@ -38,6 +38,8 @@ async function getOrFetchAnalysis(
 
   if (!businessData) return null;
 
+  const supabase = getServiceSupabase();
+
   // Persist to Supabase
   await supabase
     .from('analyses')
@@ -49,7 +51,7 @@ async function getOrFetchAnalysis(
     .eq('id', analysisId)
     .eq('status', 'paid'); // only update if webhook already marked it paid
 
-  // Send emails (idempotent — webhook may also try, status guard prevents double send)
+  // Send emails (idempotent - webhook may also try, status guard prevents double send)
   const { data: updated } = await supabase
     .from('analyses')
     .update({ status: 'email_sent' })
@@ -76,7 +78,7 @@ export default async function ResultsPage({ searchParams }: Props) {
   // Verify Stripe payment
   let session;
   try {
-    session = await stripe.checkout.sessions.retrieve(sessionId);
+    session = await getStripe().checkout.sessions.retrieve(sessionId);
   } catch {
     notFound();
   }
@@ -97,6 +99,8 @@ export default async function ResultsPage({ searchParams }: Props) {
 
   const analysisId = session.metadata?.analysis_id;
   if (!analysisId) notFound();
+
+  const supabase = getServiceSupabase();
 
   // Load from Supabase
   const { data: record, error } = await supabase
@@ -152,7 +156,7 @@ export default async function ResultsPage({ searchParams }: Props) {
           <div className="inline-flex items-center gap-2 bg-green-positive/10 border border-green-positive/30 rounded-full px-4 py-1.5 mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-green-positive" />
             <span className="text-green-positive text-xs font-semibold uppercase tracking-widest">
-              Report Ready — emailed to {record.email}
+              Report Ready - emailed to {record.email}
             </span>
           </div>
           <h1 className="font-heading text-5xl md:text-6xl text-cream tracking-wide mb-2">
@@ -185,12 +189,12 @@ export default async function ResultsPage({ searchParams }: Props) {
             Gap Analysis
           </h2>
           <p className="text-cream-muted text-sm mb-5">
-            Where you stand — and what each gap costs you in visibility and revenue.
+            Where you stand - and what each gap costs you in visibility and revenue.
           </p>
           <GapAnalysisCards business={business} competitors={competitors} />
         </section>
 
-        {/* ④ Action Plan — catch-up, unanswered reviews, revenue impact, priorities */}
+        {/* ④ Action Plan - catch-up, unanswered reviews, revenue impact, priorities */}
         <section>
           <h2 className="font-heading text-3xl text-cream tracking-wide mb-5">
             Your Action Plan
@@ -221,7 +225,7 @@ export default async function ResultsPage({ searchParams }: Props) {
                   <p className="text-cream-muted text-sm leading-relaxed line-clamp-3">
                     {r.text || <em className="text-cream-muted">No text</em>}
                   </p>
-                  <p className="text-cream-muted text-xs mt-2">— {r.author_name}</p>
+                  <p className="text-cream-muted text-xs mt-2">- {r.author_name}</p>
                   {r.has_response && (
                     <span className="mt-2 inline-block text-[10px] bg-green-positive/20 text-green-positive px-1.5 py-0.5 rounded uppercase tracking-wide">
                       Responded
@@ -240,12 +244,12 @@ export default async function ResultsPage({ searchParams }: Props) {
               Next step
             </p>
             <h2 className="font-heading text-4xl md:text-5xl text-cream tracking-wide mb-4">
-              Close the gap — automatically
+              Close the gap - automatically
             </h2>
             <p className="text-cream-muted text-base leading-relaxed mb-6">
               The fastest way to improve your response rate and your review velocity is
               to respond to every review within minutes. ReviewReplyAI generates
-              personalised, on-brand Google review replies for your business — so you
+              personalised, on-brand Google review replies for your business - so you
               never miss a review again.
             </p>
             <ul className="space-y-2 mb-8">

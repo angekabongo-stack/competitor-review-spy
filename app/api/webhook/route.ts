@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { stripe } from '@/lib/stripe';
-import { supabase } from '@/lib/supabase';
+import { getStripe } from '@/lib/stripe';
+import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
 import { sendResultsEmail, sendFollowUpEmail } from '@/lib/resend';
 import { sendWelcomeEmail } from '@/lib/brevo';
@@ -13,12 +13,21 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing signature' }, { status: 400 });
   }
 
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error('STRIPE_WEBHOOK_SECRET is not set');
+    return NextResponse.json({ error: 'Webhook is not configured' }, { status: 500 });
+  }
+
+  const stripe = getStripe();
+  const supabase = getServiceSupabase();
+
   let event;
   try {
     event = stripe.webhooks.constructEvent(
       body,
       sig,
-      process.env.STRIPE_WEBHOOK_SECRET!
+      webhookSecret
     );
   } catch (err) {
     console.error('Webhook signature error:', err);
@@ -35,7 +44,7 @@ export async function POST(req: NextRequest) {
       .from('analyses')
       .update({ status: 'paid', stripe_session_id: session.id })
       .eq('id', analysisId)
-      .eq('status', 'pending_payment') // atomic guard — only update once
+      .eq('status', 'pending_payment') // atomic guard - only update once
       .select()
       .single();
 
@@ -92,12 +101,16 @@ export async function POST(req: NextRequest) {
         if (error) console.warn('email_sequences enroll buyers:', error.message);
       });
 
-    // Remove from leads sequence if they were a lead first
+    // Remove from leads sequence if they were a lead first.
+    // Missing table is non-fatal: the paid report was already stored and emailed.
     await supabase
       .from('email_sequences')
       .update({ unsubscribed: true })
       .eq('email', record.email)
-      .eq('list_type', 'leads');
+      .eq('list_type', 'leads')
+      .then(({ error: unsubError }) => {
+        if (unsubError) console.warn('email_sequences unsubscribe leads:', unsubError.message);
+      });
   }
 
   return NextResponse.json({ received: true });

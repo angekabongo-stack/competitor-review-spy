@@ -53,7 +53,6 @@ export default function SignupPage() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const supabase = createSupabaseBrowserClient();
 
   function update(field: keyof FormState) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -76,6 +75,15 @@ export default function SignupPage() {
 
     setLoading(true);
 
+    let supabase;
+    try {
+      supabase = createSupabaseBrowserClient();
+    } catch {
+      setError('Sign-up is unavailable right now. Please try again later.');
+      setLoading(false);
+      return;
+    }
+
     // 1. Create Supabase auth account
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: form.email,
@@ -89,9 +97,7 @@ export default function SignupPage() {
       return;
     }
 
-    const userId = authData.user?.id;
-
-    // 2. Create Stripe checkout session
+    // 2. Create Stripe checkout session. The API attaches the signed-in user from the session cookie.
     const competitor_urls = [form.competitor_1, form.competitor_2, form.competitor_3].filter(Boolean);
 
     try {
@@ -103,7 +109,6 @@ export default function SignupPage() {
           competitor_urls,
           industry: form.industry,
           email: form.email,
-          user_id: userId,
         }),
       });
 

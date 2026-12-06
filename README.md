@@ -1,6 +1,6 @@
 # Competitor Review Spy
 
-A $9 one-time tool that lets small business owners compare their Google reviews against up to 3 competitors — built with Next.js 14, Stripe, Google Places API, Supabase, and Resend.
+A $9 one-time tool that lets small business owners compare their Google reviews against up to 3 competitors - built with Next.js 14, Stripe, Google Places API, Supabase, and Resend.
 
 ## Tech Stack
 
@@ -25,31 +25,18 @@ npm install
 
 ### 2. Environment variables
 
-Copy `.env.local.example` to `.env.local` and fill in each value:
+Copy `.env.example` to `.env.local` and fill in each value outside of git. Names and purpose are listed in `.env.example`. Do not commit values.
 
 ```bash
-cp .env.local.example .env.local
+cp .env.example .env.local
 ```
-
-| Variable | Where to get it |
-|---|---|
-| `STRIPE_SECRET_KEY` | [Stripe Dashboard → Developers → API Keys](https://dashboard.stripe.com/apikeys) |
-| `STRIPE_WEBHOOK_SECRET` | Created when you register the webhook (see below) |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Stripe Dashboard (publishable key) |
-| `GOOGLE_PLACES_API_KEY` | [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/) |
-| `SUPABASE_URL` | Supabase project settings → API |
-| `SUPABASE_ANON_KEY` | Supabase project settings → API |
-| `SUPABASE_SERVICE_ROLE_KEY` | Supabase project settings → API (keep secret) |
-| `RESEND_API_KEY` | [Resend Dashboard → API Keys](https://resend.com/api-keys) |
-| `RESEND_FROM_EMAIL` | A verified sender address in Resend |
-| `NEXT_PUBLIC_BASE_URL` | Your deployment URL (e.g. `https://competitorreviewspy.com`) |
 
 ### 3. Google Places API
 
 Enable these APIs in Google Cloud Console:
-- **Places API** (legacy) — for `findplacefromtext` and `details`
+- **Places API (New)** for text search and place details
 
-### 4. Supabase — create the table
+### 4. Supabase - create the table
 
 Run this SQL in your Supabase SQL editor:
 
@@ -97,10 +84,10 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ## User flow
 
-1. **Landing page** (`/`) — explains the product, shows sample report, CTA
-2. **Analyze page** (`/analyze`) — user enters their Google Business URL + up to 3 competitors + industry + email
-3. **Stripe Checkout** — $9 one-time payment
-4. **Results page** (`/results?session_id=…`) — side-by-side comparison, gap analysis, upgrade CTA to [reviewreplyai.ca](https://reviewreplyai.ca)
+1. **Landing page** (`/`) - explains the product, shows sample report, CTA
+2. **Analyze page** (`/analyze`) - user enters their Google Business URL + up to 3 competitors + industry + email
+3. **Stripe Checkout** - $9 one-time payment
+4. **Results page** (`/results?session_id=…`) - side-by-side comparison, gap analysis, upgrade CTA to [reviewreplyai.ca](https://reviewreplyai.ca)
 
 Immediately after payment:
 - Results email sent via Resend
