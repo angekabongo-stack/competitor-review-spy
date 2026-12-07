@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getServiceSupabase } from '@/lib/supabase';
 import { BUYERS_SEQUENCE, LEADS_SEQUENCE, type ListType } from '@/lib/email-sequences';
-import { sendBrevoEmail } from '@/lib/brevo';
+import { brevoFailureLeavesPending, sendBrevoEmail } from '@/lib/brevo';
 import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
 import { bearerAuthorized } from '@/lib/security';
 
@@ -103,25 +103,50 @@ export async function GET(req: NextRequest) {
 
   for (const row of fbQueue ?? []) {
     const lead = row.facebook_leads as unknown as { email: string; name: string } | null;
-    if (!lead) continue;
+    if (!lead?.email) continue;
 
     const email = getPoolEmail(row.email_index);
+    const result = await sendBrevoEmail(
+      lead.email,
+      lead.name || lead.email,
+      email.subject,
+      email.html,
+      'facebookSequenceEmail',
+    );
 
-    try {
-      await sendBrevoEmail(lead.email, lead.name ?? lead.email, email.subject, email.html);
-      await supabase
-        .from('facebook_scheduled_emails')
-        .update({ status: 'sent', sent_at: now.toISOString() })
-        .eq('id', row.id);
-      fbSent++;
-    } catch (err) {
-      console.error(`drip-emails: facebook send failed for ${lead.email}`, err);
-      await supabase
-        .from('facebook_scheduled_emails')
-        .update({ status: 'failed' })
-        .eq('id', row.id);
+    if (!result.ok) {
+      // Leave pending on auth, rate limit, and server errors so a key fix can still send them.
+      if (!brevoFailureLeavesPending(result.status)) {
+        const { error: markError } = await supabase
+          .from('facebook_scheduled_emails')
+          .update({ status: 'failed' })
+          .eq('id', row.id);
+        if (markError) {
+          console.error('drip-emails: could not mark facebook email failed');
+        }
+      }
       fbFailed++;
+      continue;
     }
+
+    const { error: updateError } = await supabase
+      .from('facebook_scheduled_emails')
+      .update({ status: 'sent', sent_at: now.toISOString() })
+      .eq('id', row.id);
+
+    if (updateError) {
+      console.error('drip-emails: facebook email was accepted but the sent status was not saved');
+      fbFailed++;
+      continue;
+    }
+
+    fbSent++;
+  }
+
+  if (fbFailed > 0) {
+    console.error(
+      `[brevo] facebookSequence batch sent=${fbSent} failed=${fbFailed} total=${(fbQueue ?? []).length}`,
+    );
   }
 
   return NextResponse.json({

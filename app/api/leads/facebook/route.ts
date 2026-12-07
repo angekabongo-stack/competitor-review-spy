@@ -60,12 +60,21 @@ export async function POST(req: NextRequest) {
     console.error('facebook lead insert skipped:', insertError.message);
   }
 
-  // Add to Brevo contact list so subscriber counts are tracked
-  await addContactToList(email, name, BREVO_LEADS_LIST_ID);
+  // Add to Brevo contact list so subscriber counts are tracked.
+  // A Brevo failure still returns ok so the lead form can finish.
+  const contact = await addContactToList(email, name, BREVO_LEADS_LIST_ID, {
+    operation: 'facebookLeadAddContact',
+  });
 
   // Send welcome email immediately (index 0 = first story)
   const welcome = getPoolEmail(0);
-  await sendBrevoEmail(email, name, welcome.subject, welcome.html);
+  const welcomeEmail = await sendBrevoEmail(
+    email,
+    name,
+    welcome.subject,
+    welcome.html,
+    'facebookLeadWelcome',
+  );
 
   // Mark index 0 as scheduled so Sunday cron starts from index 1
   await supabase
@@ -73,5 +82,8 @@ export async function POST(req: NextRequest) {
     .update({ last_scheduled_index: 0 })
     .eq('email', email);
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    brevo: { contact: contact.ok, email: welcomeEmail.ok },
+  });
 }

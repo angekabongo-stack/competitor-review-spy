@@ -34,6 +34,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
 
+  let brevoWelcome: boolean | undefined;
+
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
     const analysisId = session.metadata?.analysis_id;
@@ -70,18 +72,20 @@ export async function POST(req: NextRequest) {
       })
       .eq('id', analysisId);
 
-    // Send report emails + welcome email (via Brevo)
+    // Send report emails + welcome email (via Brevo).
+    // A Brevo failure must not fail the webhook, or Stripe will retry the payment.
     if (businessData) {
       const userName: string | undefined = record.user_id
         ? (await supabase.auth.admin.getUserById(record.user_id))
             .data?.user?.user_metadata?.name
         : undefined;
 
-      await Promise.all([
+      const [, , welcome] = await Promise.all([
         sendResultsEmail(record.email, businessData, filteredCompetitors),
         sendFollowUpEmail(record.email, businessData.name),
         sendWelcomeEmail(record.email, userName),
       ]);
+      brevoWelcome = welcome.ok;
 
       await supabase
         .from('analyses')
@@ -113,5 +117,9 @@ export async function POST(req: NextRequest) {
       });
   }
 
-  return NextResponse.json({ received: true });
+  return NextResponse.json(
+    brevoWelcome === undefined
+      ? { received: true }
+      : { received: true, brevo: { welcome: brevoWelcome } },
+  );
 }

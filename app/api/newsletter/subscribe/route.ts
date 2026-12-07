@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getServiceSupabase } from '@/lib/supabase';
+import { addContactToList } from '@/lib/brevo';
 import { isEmail, sanitizePlain } from '@/lib/security';
 import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
@@ -12,20 +13,11 @@ function getResend(): Resend {
   return new Resend(key);
 }
 
-async function addToBrevo(email: string, source: string) {
-  const apiKey = process.env.BREVO_API_KEY;
-  const listId = process.env.BREVO_LEADS_LIST_ID;
-  if (!apiKey || !listId) return;
-  await fetch('https://api.brevo.com/v3/contacts', {
-    method: 'POST',
-    headers: { 'api-key': apiKey, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      email,
-      listIds: [parseInt(listId)],
-      attributes: { SOURCE: source },
-      updateEnabled: true,
-    }),
-  }).catch(() => {/* non-fatal - log in production monitoring */});
+function leadsListId(): number {
+  const raw = (process.env.BREVO_LEADS_LIST_ID ?? '').trim();
+  if (!/^[1-9]\d*$/.test(raw)) return 0;
+  const id = Number(raw);
+  return Number.isSafeInteger(id) ? id : 0;
 }
 
 const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
@@ -97,9 +89,14 @@ export async function POST(req: NextRequest) {
       .upsert({ email: normalizedEmail, source: resolvedSource }, { onConflict: 'email,source' });
     if (dbError) console.warn('newsletter_subscribers upsert:', dbError.message);
 
-    // Add to Brevo for fb-ad leads so Brevo automation sequences can take over
+    // Add to Brevo for fb-ad leads so Brevo automation sequences can take over.
+    // A Brevo failure still lets the Resend welcome email send.
+    let brevoContact: { ok: boolean } | undefined;
     if (resolvedSource === 'fb-ad') {
-      await addToBrevo(normalizedEmail, resolvedSource);
+      brevoContact = await addContactToList(normalizedEmail, undefined, leadsListId(), {
+        operation: 'newsletterAddContact',
+        attributes: { SOURCE: resolvedSource },
+      });
 
       // Enroll in 60-day leads drip sequence - first email sends on day 2
       const firstEmailAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
@@ -117,7 +114,9 @@ export async function POST(req: NextRequest) {
     const { subject, html } = WELCOME_EMAILS[resolvedSource] ?? WELCOME_EMAILS.default;
     await resend.emails.send({ from: `ReviewReply AI <${FROM}>`, to: normalizedEmail, subject, html });
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json(
+      brevoContact ? { ok: true, brevo: { contact: brevoContact.ok } } : { ok: true },
+    );
   } catch (err) {
     console.error('newsletter subscribe error:', err);
     return NextResponse.json({ error: 'Server error' }, { status: 500 });
