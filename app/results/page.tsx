@@ -194,7 +194,7 @@ export default async function ResultsPage({ searchParams }: Props) {
           <GapAnalysisCards business={business} competitors={competitors} />
         </section>
 
-        {/* ④ Action Plan - catch-up, unanswered reviews, revenue impact, priorities */}
+        {/* Action plan */}
         <section>
           <h2 className="font-heading text-3xl text-cream tracking-wide mb-5">
             Your Action Plan
@@ -247,10 +247,9 @@ export default async function ResultsPage({ searchParams }: Props) {
               Close the gap - automatically
             </h2>
             <p className="text-cream-muted text-base leading-relaxed mb-6">
-              The fastest way to improve your response rate and your review velocity is
-              to respond to every review within minutes. ReviewReplyAI generates
-              personalised, on-brand Google review replies for your business - so you
-              never miss a review again.
+              The fastest way to keep up with new reviews is to reply while the visit
+              is still fresh. ReviewReplyAI generates personalised, on-brand Google
+              review replies for your business, so you never miss a review again.
             </p>
             <ul className="space-y-2 mb-8">
               {[

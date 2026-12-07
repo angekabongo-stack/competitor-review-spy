@@ -13,7 +13,7 @@ export const LEADS_SEQUENCE: SequenceEmail[] = [
       ${p('They get the next 10 customers who read that thread. Because people don\'t choose the business with perfect reviews. They choose the one that looks most accountable.')}
       ${h2('The question you should be asking:')}
       ${p('Is your competitor in the 68% — or are they already cleaning up your missed opportunities?')}
-      ${p('A $9 Competitor Review Spy report tells you exactly where they stand. Response rate, review count, star rating. Side by side. Live Google data.')}
+      ${p('A $9 Competitor Review Spy report tells you exactly where they stand. Review count, star rating, monthly velocity, and 5-star share. Side by side. Live Google data.')}
       ${cta('Find out which side they\'re on — $9 →', BASE_URL + '/analyze')}
       ${p('Stop guessing. Start knowing.')}
     `),
@@ -26,7 +26,7 @@ export const LEADS_SEQUENCE: SequenceEmail[] = [
       ${p('This is a story a lot of business owners tell us.')}
       ${p('They run a Competitor Review Spy report expecting to feel validated. They expect to see their competitor is sloppy, inconsistent, or behind.')}
       ${p('Instead, they get a wake-up call.')}
-      ${quote('Their response rate: 94%. Mine: 38%. Their review count: 211. Mine: 67. Their average response time: under 24 hours. Mine: 11 days. Same service area. Same price range. Same star rating. Different Google Maps ranking. Now I understand why.')}
+      ${quote('Their review count: 211. Mine: 67. Their star rating: 4.7. Mine: 4.2. Their new reviews per month: 11. Mine: 2. Same service area. Same price range. Different Google Maps ranking. Now I understand why.')}
       ${p('The $9 didn\'t hurt. The data did.')}
       ${p('But that\'s the point. Data you can\'t see is a problem you can\'t fix. Data you CAN see is a problem with a clear starting line.')}
       ${h2('Where do you stand?')}
@@ -265,8 +265,8 @@ export const LEADS_SEQUENCE: SequenceEmail[] = [
       ${stat('41%', 'Average response rate — where most of your competitors are right now')}
       ${stat('90%', 'Where the top businesses in your market are, or are heading')}
       ${p('The gap between those two numbers is the entire game. Everything else — star ratings, review count, SEO, ads — is secondary to this one metric in local search right now.')}
-      ${p('$9 shows you exactly where your specific competitor sits on that spectrum.')}
-      ${p('Not an industry average. Not a guess. Their actual response rate, right now, today.')}
+      ${p('$9 shows you exactly where your specific competitor sits on rating, review count, and monthly pace.')}
+      ${p('Not an industry average. Not a guess. Their live Google numbers, right now, today.')}
       ${p('One decision. $9. 60 seconds.')}
       ${cta('Get my spy report →', BASE_URL + '/analyze')}
     `),
@@ -295,7 +295,7 @@ export const LEADS_SEQUENCE: SequenceEmail[] = [
       ${h1('Two months. One decision.')}
       ${p('This is the last email in this series. We\'ve shared everything we know about Google review response rates, local search rankings, and what separates the businesses at the top from the ones left wondering why.')}
       ${p('Here\'s the honest summary:')}
-      ${p('The businesses that ran the spy report and acted on the data — they\'re building an advantage that compounds every month. Their response rate is climbing. Their rankings are moving. Their competitors are starting to notice.')}
+      ${p('The businesses that ran the spy report and acted on the data are building an advantage that compounds every month. Their review count is climbing. Their rankings are moving. Their competitors are starting to notice.')}
       ${p('The businesses that read the emails and didn\'t act — they\'re still at 41%. And the window to get ahead of the curve without fighting uphill is quietly closing.')}
       ${p('There\'s no trick here. No secret tactic. Just one metric — response rate — and the discipline to improve it.')}
       ${h2('If you do one thing today:')}

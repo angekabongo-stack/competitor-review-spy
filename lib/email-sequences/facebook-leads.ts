@@ -111,7 +111,7 @@ export const FACEBOOK_LEADS_SEQUENCE: SequenceEmail[] = [
       ${p("So I'm not going to pretend you haven't seen the pitch.")}
       ${h2("Here it is, plainly:")}
       ${p("Competitor Review Spy is a $9 tool.")}
-      ${p("It pulls live data from Google and shows you — side by side — exactly how your business compares to your top competitors on review count, average rating, response rate, and monthly velocity.")}
+      ${p("It pulls live data from Google and shows you, side by side, exactly how your business compares to your top competitors on review count, average rating, 5-star share, and monthly velocity.")}
       ${p("It takes 60 seconds to run.")}
       ${p("It gives you data you can't get anywhere else, because it's specific to your business and your market, pulled in real time.")}
       ${p("And then it tells you exactly what to do about what it finds.")}
@@ -119,7 +119,7 @@ export const FACEBOOK_LEADS_SEQUENCE: SequenceEmail[] = [
       ${p("If that's worth $9 to you right now:")}
       ${cta("Get my competitor report — $9 →", BASE_URL + "/analyze")}
       ${p("If it's not — genuinely, no hard feelings. You know where to find us when the moment is right.")}
-      ${p("Either way, you now know what response rate means for your Google rankings. That part was always free.")}
+      ${p("Either way, you now know which review gaps are worth closing. That part was always free.")}
       ${p("And when you're ready to start responding automatically — like the businesses in these emails did:")}
       ${cta("Try ReviewReply AI →", REPLY_URL)}
       ${p("Thank you for being here.")}

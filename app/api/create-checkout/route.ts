@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getStripe } from '@/lib/stripe';
+import { getStripe, previewLiveCheckoutError } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { addContactToList } from '@/lib/brevo';
@@ -40,6 +40,11 @@ export async function POST(req: NextRequest) {
     }
     if (competitor_urls.some((url) => !isHttpUrl(url))) {
       return NextResponse.json({ error: 'Competitor URLs must be valid http(s) links' }, { status: 400 });
+    }
+
+    const liveKeyOnPreview = previewLiveCheckoutError();
+    if (liveKeyOnPreview) {
+      return NextResponse.json({ error: liveKeyOnPreview }, { status: 403 });
     }
 
     // Capture lead in Brevo before Stripe. This also catches checkout abandoners.
@@ -97,7 +102,7 @@ export async function POST(req: NextRequest) {
             product_data: {
               name: 'Competitor Review Spy Report',
               description:
-                'Full Google review analysis vs. up to 3 competitors: ratings, response rate, volume, and more.',
+                'Full Google review analysis vs. up to 3 competitors: ratings, review volume, velocity, and 5-star rate.',
             },
             unit_amount: 900,
           },

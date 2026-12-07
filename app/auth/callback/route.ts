@@ -1,0 +1,68 @@
+import { createServerClient } from '@supabase/ssr';
+import { NextRequest, NextResponse } from 'next/server';
+import type { EmailOtpType } from '@supabase/supabase-js';
+
+const OTP_TYPES = new Set<EmailOtpType>([
+  'signup',
+  'invite',
+  'magiclink',
+  'recovery',
+  'email_change',
+  'email',
+]);
+
+function isEmailOtpType(value: string | null): value is EmailOtpType {
+  return !!value && OTP_TYPES.has(value as EmailOtpType);
+}
+
+function errorRedirect(request: NextRequest) {
+  return NextResponse.redirect(new URL('/auth/error', request.url));
+}
+
+/**
+ * Confirms a signup and starts a session.
+ * PKCE links arrive with ?code= and use exchangeCodeForSession.
+ * Email templates that pass token_hash use verifyOtp.
+ * Success goes to the dashboard. Failure goes to a plain error page.
+ */
+export async function GET(request: NextRequest) {
+  const url = new URL(request.url);
+  const code = url.searchParams.get('code');
+  const tokenHash = url.searchParams.get('token_hash');
+  const type = url.searchParams.get('type');
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!supabaseUrl || !supabaseKey || (!code && !tokenHash)) {
+    return errorRedirect(request);
+  }
+
+  const response = NextResponse.redirect(new URL('/dashboard', request.url));
+
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value, options }) => {
+          response.cookies.set(name, value, options);
+        });
+      },
+    },
+  });
+
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (!error) return response;
+    console.error('auth callback exchangeCodeForSession failed');
+  }
+
+  if (tokenHash && isEmailOtpType(type)) {
+    const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
+    if (!error) return response;
+    console.error('auth callback verifyOtp failed');
+  }
+
+  return errorRedirect(request);
+}

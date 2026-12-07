@@ -53,7 +53,7 @@ export default async function Image() {
           <span>on Google reviews?</span>
         </div>
         <div style={{ display: 'flex', fontSize: 26, color: '#b9b4aa', marginBottom: 36 }}>
-          Ratings, response rate, and review volume, side by side.
+          Ratings, review volume, and 5-star share, side by side.
         </div>
         <div
           style={{

@@ -4,8 +4,8 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 const PREVIEW_STATS = [
-  { label: 'Your business', reviews: 14, rating: '4.2', response: '18%', score: 34, color: 'text-red-accent' },
-  { label: 'Competitor #1', reviews: 203, rating: '4.8', response: '91%', score: 89, color: 'text-green-positive' },
+  { label: 'Your business', reviews: 14, rating: '4.2', perMonth: '2', score: 34, color: 'text-red-accent' },
+  { label: 'Competitor #1', reviews: 203, rating: '4.8', perMonth: '11', score: 89, color: 'text-green-positive' },
 ];
 
 export default function FreePreviewPage() {
@@ -155,8 +155,8 @@ export default function FreePreviewPage() {
                         <p className={`font-heading text-lg ${b.color}`}>{b.rating}★</p>
                       </div>
                       <div className="bg-bg border border-cream-border rounded p-2 text-center">
-                        <p className="text-cream-muted">Response</p>
-                        <p className={`font-heading text-lg ${b.color}`}>{b.response}</p>
+                        <p className="text-cream-muted">Per month</p>
+                        <p className={`font-heading text-lg ${b.color}`}>{b.perMonth}</p>
                       </div>
                     </div>
                   </div>
@@ -173,7 +173,7 @@ export default function FreePreviewPage() {
                 <p className="text-cream text-sm font-semibold mb-1">What you&apos;ll get in the breakdown:</p>
                 <ul className="space-y-1">
                   {[
-                    'Why response rate is Google\'s #1 ranking signal',
+                    'Where your rating and review count sit against the leader',
                     'The 3 moves that close the review gap fastest',
                     'How to ask for reviews without feeling awkward',
                   ].map(item => (

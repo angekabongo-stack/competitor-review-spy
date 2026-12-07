@@ -6,21 +6,19 @@ Items marked done in this pull request are listed under [Quick wins already in t
 
 ## High
 
-1. **Response rate is always 0.** `lib/google-places.ts` uses Places API (New), which does not return owner replies, then sets `response_rate` to 0. The health score weights that field at 40 percent, so every report understates the score and the catch-up math is based on a zero. Needs a product decision: drop the metric, or fetch replies from an API that actually has them. Effort: medium once the data source is chosen.
+1. **Row Level Security is incomplete.** `analyses` has a select policy for the signed-in user. `facebook_leads`, `facebook_scheduled_emails`, `email_sequences`, `newsletter_subscribers`, and `blog_posts` are written with the service-role key, which bypasses RLS. If those tables are reachable with the anon key and RLS is off, anyone can read emails. Apply policies in the Supabase SQL editor. Effort: small SQL, must be applied by hand.
 
-2. **Row Level Security is incomplete.** `analyses` has a select policy for the signed-in user. `facebook_leads`, `facebook_scheduled_emails`, `email_sequences`, `newsletter_subscribers`, and `blog_posts` are written with the service-role key, which bypasses RLS. If those tables are reachable with the anon key and RLS is off, anyone can read emails. Apply policies in the Supabase SQL editor. Effort: small SQL, must be applied by hand.
+2. **Paid Google and OpenAI calls are only lightly limited.** This branch adds a per-instance limiter. A determined caller can still spread requests across isolates. Put a shared limiter (Upstash or Vercel Firewall) in front of `/api/free-snapshot`, `/api/chat`, `/api/create-checkout`, and the lead routes. Effort: medium.
 
-3. **Paid Google and OpenAI calls are only lightly limited.** This branch adds a per-instance limiter. A determined caller can still spread requests across isolates. Put a shared limiter (Upstash or Vercel Firewall) in front of `/api/free-snapshot`, `/api/chat`, `/api/create-checkout`, and the lead routes. Effort: medium.
+3. **Production environment variables are not copied to Preview.** Every variable on the Vercel project targets production only. A preview deployment will build, then fail at runtime for checkout, auth, and email. `.env.example` now lists the Preview names. Copy test-mode values in the Vercel dashboard. A preview that still has a live Stripe secret key is refused before checkout. Effort: small, in the Vercel dashboard.
 
-4. **Production environment variables are not copied to Preview.** Every variable on the Vercel project targets production only. A preview deployment will build, then fail at runtime for checkout, auth, and email. Copy the names to Preview (use test-mode Stripe keys there). Effort: small, in the Vercel dashboard.
-
-5. **Results are authorized by the Stripe session id alone.** Anyone with `session_id` can open the report and see the buyer email. Session ids are unguessable, but they also land in email and browser history. Tie the page to the signed-in user, or to a signed token that is not the raw Stripe id. Effort: medium.
+4. **Results are authorized by the Stripe session id alone.** Anyone with `session_id` can open the report and see the buyer email. Session ids are unguessable, but they also land in email and browser history. Tie the page to the signed-in user, or to a signed token that is not the raw Stripe id. Effort: medium.
 
 ## Medium
 
 1. **Dashboard reports that never received a Stripe session id cannot be reopened.** The list now links when `stripe_session_id` is stored. Older rows, or rows where the webhook stored the id under a different column state, still have no link. Add a signed `/reports/[id]` route. Effort: medium.
 
-2. **Signup does not attach the report when email confirmation is on.** Checkout now stores `user_id` only from the auth cookie. If Supabase requires email confirmation, there is no session yet, so the report stays unlinked. Either turn confirmation off for this flow, or write the user id after the first confirmed login by matching email. Effort: small, needs a product choice.
+2. **Signup does not start checkout until the email is confirmed.** When Supabase returns a session (confirmation off), checkout still runs and stores `user_id` from the cookie. When confirmation is on, signup stops at "check your email" and the callback signs the user in before they reach the dashboard. They run the report after that, while signed in. Effort: done in code. The dashboard toggle is still Angel's.
 
 3. **Service-role client is the only database path.** API routes never use the user JWT, so a bug in a route is a full-database bug. Move read paths (dashboard, results) to the user-scoped server client and keep the service role for webhooks and cron. Effort: medium.
 
@@ -60,12 +58,14 @@ Items marked done in this pull request are listed under [Quick wins already in t
 - Lead and admin routes no longer return raw database error text.
 - Dashboard "new report" goes to `/analyze`, and saved reports link to the results page when a Stripe session id exists.
 - `.env.example` lists every name the app reads, with empty values.
+- Health score no longer uses owner reply rate. Old weights were 40% reply rate, 30% star rating, 20% 5-star rate, 10% review volume. The 40% is split in proportion to the other three: star rating 50% (1/2), 5-star rate 33.3% (1/3), review volume 16.7% (1/6). The score is still 0 to 100.
+- Signup can require email confirmation. The callback route is `/auth/callback`. Checkout still runs immediately when Supabase returns a session.
+- Preview checkouts refuse a Stripe secret key that starts with `sk_live_`.
 
 ## Needs Angel's decision
 
 - Run the SQL in `supabase-migration.sql`, `facebook-leads-migration.sql`, and `facebook-schedule-migration.sql` if those tables and policies are not already applied. This branch does not touch the live database.
 - Turn on RLS for `facebook_leads`, `facebook_scheduled_emails`, `email_sequences`, `newsletter_subscribers`, and `blog_posts`, with no anon policies (service role only) unless a specific read is required.
-- Decide what to do about response rate, since Places API (New) cannot supply it.
-- Decide whether signup should require email confirmation. That choice changes whether a new account's report shows on the dashboard.
-- Copy environment variable names to the Preview target, using Stripe test keys. Do not put live secret values in git.
-- Confirm the $9 price and whether it should become a Stripe Price id.
+- In the Supabase dashboard, turn Confirm email on, set Site URL to `https://competitor-review-spy.com`, and allow the callback URLs listed in the pull request (apex, www, and `*.vercel.app` previews).
+- Copy the Preview environment variable names from `.env.example`, using Stripe test keys. A separate Supabase project is recommended for Preview. Do not put live secret values in git.
+- Confirm the $9 price and whether it should become a Stripe Price id. Checkout still uses inline `price_data`, so there is no price id env var today.
