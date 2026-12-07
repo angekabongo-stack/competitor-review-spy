@@ -23,11 +23,11 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   metadataBase: new URL('https://competitor-review-spy.com'),
   title: {
-    default: 'Competitor Review Spy — See How Your Google Reviews Compare',
+    default: 'Competitor Review Spy: See How Your Google Reviews Compare',
     template: '%s | Competitor Review Spy',
   },
   description:
-    'See exactly how your Google reviews stack up against competitors. Ratings, response rate, review volume and gap analysis. $9 one-time — instant results.',
+    'See exactly how your Google reviews stack up against competitors. Ratings, review volume, and gap analysis. $9 one-time, instant results.',
   keywords: [
     'competitor review analysis',
     'compare google reviews',
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   verification: { google: 'jP5kMrWijNgRXvLATGXdjEBCaWsJWOobJlwc9v1zo7o' },
   alternates: { canonical: 'https://competitor-review-spy.com' },
   openGraph: {
-    title: 'Competitor Review Spy — See How Your Google Reviews Compare',
+    title: 'Competitor Review Spy: See How Your Google Reviews Compare',
     description:
       'See exactly how your Google reviews stack up against competitors. $9 one-time.',
     type: 'website',
@@ -64,7 +64,7 @@ const schemaMarkup = {
   applicationCategory: 'BusinessApplication',
   operatingSystem: 'Web',
   description:
-    'Compare your Google reviews against up to 3 competitors — ratings, response rate, review volume and gap analysis for small business owners.',
+    'Compare your Google reviews against up to 3 competitors: ratings, review volume, and gap analysis for small business owners.',
   audience: { '@type': 'Audience', audienceType: 'Small business owners' },
   offers: { '@type': 'Offer', price: '9.00', priceCurrency: 'USD' },
   url: 'https://competitor-review-spy.com',

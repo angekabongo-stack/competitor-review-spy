@@ -4,7 +4,6 @@ const SAMPLE = [
     isYou: true,
     reviews: 48,
     rating: 4.2,
-    response: 12,
     perMonth: 2,
     fiveStar: 58,
   },
@@ -13,7 +12,6 @@ const SAMPLE = [
     isYou: false,
     reviews: 214,
     rating: 4.7,
-    response: 89,
     perMonth: 11,
     fiveStar: 76,
   },
@@ -22,7 +20,6 @@ const SAMPLE = [
     isYou: false,
     reviews: 97,
     rating: 4.5,
-    response: 64,
     perMonth: 5,
     fiveStar: 70,
   },
@@ -58,7 +55,7 @@ export default function SampleReport() {
           <table className="w-full text-sm comparison-table">
             <thead>
               <tr className="border-b border-cream-border">
-                {['Business', 'Reviews', 'Avg Rating', 'Response %', '/month', '5-Star %'].map(
+                {['Business', 'Reviews', 'Avg Rating', '/month', '5-Star %'].map(
                   (h) => (
                     <th
                       key={h}
@@ -92,15 +89,6 @@ export default function SampleReport() {
                   <td className="px-4 py-3">
                     <StarRating rating={row.rating} />
                   </td>
-                  <td
-                    className={`px-4 py-3 font-semibold ${
-                      !row.isYou && row.response > SAMPLE[0].response
-                        ? 'text-red-accent'
-                        : 'text-green-positive'
-                    }`}
-                  >
-                    {row.response}%
-                  </td>
                   <td className="px-4 py-3 text-cream-muted">{row.perMonth}</td>
                   <td
                     className={`px-4 py-3 font-semibold ${
@@ -123,9 +111,7 @@ export default function SampleReport() {
             <span className="text-red-accent font-semibold">Gap detected:</span>{' '}
             Main Competitor has{' '}
             <span className="text-cream font-semibold">166 more reviews</span> than you
-            and responds to{' '}
-            <span className="text-cream font-semibold">77% more</span> of their
-            reviews. Your report will show the exact gap and how to close it.
+            and a higher average rating (4.7 vs 4.2). Your report will show the exact gap and how to close it.
           </p>
         </div>
       </div>

@@ -29,12 +29,11 @@ interface Props {
   competitors: BusinessAnalysis[];
 }
 
-type MetricKey = 'total_reviews' | 'avg_rating' | 'response_rate' | 'reviews_per_month' | 'five_star_rate';
+type MetricKey = 'total_reviews' | 'avg_rating' | 'reviews_per_month' | 'five_star_rate';
 
 const METRICS: { key: MetricKey; label: string; unit: string; higherIsBetter: boolean }[] = [
   { key: 'total_reviews', label: 'Total Reviews', unit: '', higherIsBetter: true },
   { key: 'avg_rating', label: 'Avg Rating', unit: '/5', higherIsBetter: true },
-  { key: 'response_rate', label: 'Response Rate', unit: '%', higherIsBetter: true },
   { key: 'reviews_per_month', label: 'Reviews / Month', unit: '', higherIsBetter: true },
   { key: 'five_star_rate', label: '5-Star Rate', unit: '%', higherIsBetter: true },
 ];
@@ -142,7 +141,7 @@ export default function ComparisonTable({ business, competitors }: Props) {
 
       <div className="px-5 py-3 border-t border-cream-border bg-cream-faint">
         <p className="text-xs text-cream-muted">
-          Response rate and 5-star rate are estimated from a sample of recent reviews.
+          5-star rate is estimated from a sample of recent reviews.
           Review velocity is estimated from sample timestamps.
         </p>
       </div>

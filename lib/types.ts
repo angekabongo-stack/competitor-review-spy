@@ -14,7 +14,7 @@ export interface BusinessAnalysis {
   formatted_address: string;
   total_reviews: number;
   avg_rating: number;
-  response_rate: number;   // 0–100 (from sample)
+  response_rate: number;   // Stored for older rows. Not used in the health score. Places API (New) does not return owner replies.
   reviews_per_month: number; // estimate
   five_star_rate: number;  // 0–100 (from sample)
   reviews_sample: ReviewSample[];

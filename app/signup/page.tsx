@@ -3,6 +3,7 @@
 import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { authCallbackUrl } from '@/lib/site-url';
 
 const INDUSTRIES = [
   'Restaurant / Food & Beverage',
@@ -53,6 +54,7 @@ export default function SignupPage() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [confirmEmail, setConfirmEmail] = useState<string | null>(null);
 
   function update(field: keyof FormState) {
     return (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -88,11 +90,22 @@ export default function SignupPage() {
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
-      options: { data: { name: form.name } },
+      options: {
+        data: { name: form.name },
+        emailRedirectTo: authCallbackUrl(),
+      },
     });
 
     if (authError) {
       setError(authError.message);
+      setLoading(false);
+      return;
+    }
+
+    // Confirmation off: Supabase returns a session and checkout can attach the user.
+    // Confirmation on: there is no session yet, so do not start checkout.
+    if (!authData.session) {
+      setConfirmEmail(form.email);
       setLoading(false);
       return;
     }
@@ -122,9 +135,34 @@ export default function SignupPage() {
 
       window.location.href = data.checkoutUrl;
     } catch {
-      setError('Network error — please check your connection and try again.');
+      setError('Network error. Please check your connection and try again.');
       setLoading(false);
     }
+  }
+
+  if (confirmEmail) {
+    return (
+      <main className="min-h-screen bg-bg flex items-center">
+        <div className="w-full max-w-lg mx-auto px-6 py-16">
+          <h1 className="font-heading text-5xl text-cream tracking-wide mb-3">
+            Check your email to confirm
+          </h1>
+          <p className="text-cream-muted text-base leading-relaxed mb-4">
+            We sent a confirmation link to <span className="text-cream">{confirmEmail}</span>.
+            Open it to finish creating your account. You will land on your dashboard.
+          </p>
+          <p className="text-cream-muted text-sm leading-relaxed mb-8">
+            After you confirm, log in and run your $9 report. If you already have an account, log in instead.
+          </p>
+          <Link
+            href="/login"
+            className="inline-flex items-center justify-center w-full bg-red-accent hover:bg-red-hover text-white font-heading text-2xl tracking-widest py-5 rounded-lg transition-all duration-150"
+          >
+            Go to log in
+          </Link>
+        </div>
+      </main>
+    );
   }
 
   return (
@@ -135,7 +173,7 @@ export default function SignupPage() {
             Create your account
           </h1>
           <p className="text-cream-muted text-base">
-            Enter your details and competitor URLs below. You&apos;ll pay $9 after — one-time, no subscription.
+            Enter your details and competitor URLs below. You&apos;ll pay $9 after. One-time, no subscription.
           </p>
         </div>
 

@@ -6,11 +6,10 @@ import {
   healthScoreLabel,
   calcCompetitiveRanks,
   getUnansweredNegative,
-  calcCatchUp,
-  calcRevenueImpact,
   buildActionPlan,
   rankLabel,
   rankColor,
+  HEALTH_SCORE_WEIGHT_COPY,
 } from './report-helpers';
 
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@competitor-review-spy.com';
@@ -29,8 +28,6 @@ function resultsEmailHtml(
   const score      = calcHealthScore(business);
   const scoreInfo  = healthScoreLabel(score);
   const ranks      = calcCompetitiveRanks(business, competitors);
-  const catchUp    = calcCatchUp(business);
-  const impact     = calcRevenueImpact(business);
   const actions    = buildActionPlan(business, competitors);
   const unanswered = getUnansweredNegative(business);
   const topScore   = Math.max(...competitors.map(c => calcHealthScore(c)));
@@ -47,9 +44,7 @@ function resultsEmailHtml(
       </td>
       <td style="padding:13px 16px;color:rgba(245,242,235,0.6);text-align:center;font-size:13px;">${c.total_reviews.toLocaleString()}</td>
       <td style="padding:13px 16px;color:rgba(245,242,235,0.6);text-align:center;font-size:13px;">${c.avg_rating.toFixed(1)}★</td>
-      <td style="padding:13px 16px;text-align:center;">
-        <span style="color:${c.response_rate >= 70 ? '#3ECF8E' : c.response_rate >= 40 ? '#facc15' : '#FF3232'};font-weight:700;font-size:13px;">${c.response_rate}%</span>
-      </td>
+      <td style="padding:13px 16px;color:rgba(245,242,235,0.6);text-align:center;font-size:13px;">${c.reviews_per_month}</td>
       <td style="padding:13px 16px;color:rgba(245,242,235,0.6);text-align:center;font-size:13px;">${c.five_star_rate}%</td>
     </tr>`;
   }).join('');
@@ -137,7 +132,7 @@ function resultsEmailHtml(
       <div style="background:${scoreInfo.hexColor};height:8px;border-radius:99px;width:${score}%;"></div>
     </div>
     <p style="margin:0;color:rgba(245,242,235,0.45);font-size:12px;">
-      Weighted from response rate (40%), star rating (30%), 5-star conversion (20%), review volume (10%)
+      ${HEALTH_SCORE_WEIGHT_COPY}
     </p>
   </div>
 
@@ -148,7 +143,6 @@ function resultsEmailHtml(
     </div>
     <table style="width:100%;border-collapse:collapse;">
       <tr>
-        ${rankPill(ranks.responseRate.rank,  ranks.responseRate.total,  'Response Rate')}
         ${rankPill(ranks.avgRating.rank,     ranks.avgRating.total,     'Star Rating')}
         ${rankPill(ranks.totalReviews.rank,  ranks.totalReviews.total,  'Review Volume')}
         ${rankPill(ranks.fiveStarRate.rank,  ranks.fiveStarRate.total,  '5-Star Rate')}
@@ -166,7 +160,7 @@ function resultsEmailHtml(
           <th style="padding:11px 16px;text-align:center;color:#FF3232;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Score</th>
           <th style="padding:11px 16px;text-align:center;color:#FF3232;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Reviews</th>
           <th style="padding:11px 16px;text-align:center;color:#FF3232;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Rating</th>
-          <th style="padding:11px 16px;text-align:center;color:#FF3232;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">Response%</th>
+          <th style="padding:11px 16px;text-align:center;color:#FF3232;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">/mo</th>
           <th style="padding:11px 16px;text-align:center;color:#FF3232;font-size:10px;text-transform:uppercase;letter-spacing:1.5px;">5★%</th>
         </tr>
       </thead>
@@ -182,9 +176,7 @@ function resultsEmailHtml(
           </td>
           <td style="padding:13px 16px;color:#F5F2EB;text-align:center;font-weight:700;">${business.total_reviews.toLocaleString()}</td>
           <td style="padding:13px 16px;text-align:center;color:#F5F2EB;font-weight:700;">${business.avg_rating.toFixed(1)}★</td>
-          <td style="padding:13px 16px;text-align:center;">
-            <span style="color:${business.response_rate >= 70 ? '#3ECF8E' : business.response_rate >= 40 ? '#facc15' : '#FF3232'};font-weight:800;font-size:15px;">${business.response_rate}%</span>
-          </td>
+          <td style="padding:13px 16px;color:#F5F2EB;text-align:center;font-weight:700;">${business.reviews_per_month}</td>
           <td style="padding:13px 16px;color:#F5F2EB;text-align:center;font-weight:700;">${business.five_star_rate}%</td>
         </tr>
         ${compRows}
@@ -195,39 +187,7 @@ function resultsEmailHtml(
   <!-- ④ UNANSWERED NEGATIVE REVIEWS -->
   ${unansweredBlock}
 
-  <!-- ⑤ CATCH-UP CALCULATOR -->
-  ${!catchUp.alreadyAt90 ? `
-  <div style="background:#111;border:1px solid rgba(245,242,235,0.08);border-radius:12px;padding:20px;margin-bottom:20px;">
-    <p style="margin:0 0 12px;font-size:11px;color:rgba(245,242,235,0.4);text-transform:uppercase;letter-spacing:2px;">Catch-Up Calculator</p>
-    <p style="margin:0 0 8px;font-size:15px;color:#F5F2EB;font-weight:700;">
-      To reach <span style="color:#3ECF8E;">90% response rate</span>: respond to <span style="color:#FF3232;">${catchUp.responsesNeeded} more reviews</span>
-    </p>
-    <p style="margin:0;color:rgba(245,242,235,0.5);font-size:13px;">
-      At 5 responses per day that's <strong style="color:#F5F2EB;">${catchUp.weeksAt5PerWeek} week${catchUp.weeksAt5PerWeek !== 1 ? 's' : ''}</strong> to unlock the 90% threshold - where Google Maps visibility jumps by 23%.
-    </p>
-  </div>` : ''}
-
-  <!-- ⑥ REVENUE IMPACT -->
-  <div style="background:linear-gradient(135deg,#0d1a12 0%,#0d1a12 100%);border:1px solid rgba(62,207,142,0.2);border-radius:12px;padding:20px;margin-bottom:20px;">
-    <p style="margin:0 0 12px;font-size:11px;color:#3ECF8E;text-transform:uppercase;letter-spacing:2px;">Revenue Impact of Reaching 90% Response Rate</p>
-    <div style="display:flex;gap:20px;flex-wrap:wrap;">
-      <div>
-        <div style="font-size:28px;font-weight:800;color:#3ECF8E;">+${impact.extraViewsPct}%</div>
-        <div style="font-size:12px;color:rgba(245,242,235,0.5);">Google Maps profile views</div>
-      </div>
-      <div>
-        <div style="font-size:28px;font-weight:800;color:#3ECF8E;">+${impact.extraDirectionsPct}%</div>
-        <div style="font-size:12px;color:rgba(245,242,235,0.5);">Direction requests</div>
-      </div>
-      <div>
-        <div style="font-size:28px;font-weight:800;color:#3ECF8E;">~${impact.estimatedExtraLeads}</div>
-        <div style="font-size:12px;color:rgba(245,242,235,0.5);">Extra enquiries/month*</div>
-      </div>
-    </div>
-    <p style="margin:14px 0 0;color:rgba(245,242,235,0.35);font-size:11px;">*Estimate based on review velocity and industry conversion benchmarks. Actual results vary.</p>
-  </div>
-
-  <!-- ⑦ PRIORITY ACTION PLAN -->
+  <!-- PRIORITY ACTION PLAN -->
   <div style="background:#111;border:1px solid rgba(245,242,235,0.08);border-radius:12px;padding:22px;margin-bottom:28px;">
     <p style="margin:0 0 18px;font-size:11px;color:rgba(245,242,235,0.4);text-transform:uppercase;letter-spacing:2px;">Your Priority Action Plan</p>
     ${actionRows}
@@ -238,7 +198,7 @@ function resultsEmailHtml(
     <p style="margin:0 0 6px;font-size:11px;color:#FF3232;text-transform:uppercase;letter-spacing:2px;">Skip the manual work</p>
     <h3 style="margin:0 0 12px;font-size:18px;color:#F5F2EB;font-weight:700;">Automate every review response in minutes</h3>
     <p style="margin:0 0 18px;color:rgba(245,242,235,0.7);font-size:14px;line-height:1.7;">
-      ReviewReplyAI writes personalised, on-brand replies to every Google review - so your response rate never slips again. Most businesses go from 38% to 95%+ in the first week.
+      ReviewReplyAI writes personalised, on-brand replies to every Google review, so new reviews do not sit unanswered.
     </p>
     <ul style="margin:0 0 20px;padding:0 0 0 0;list-style:none;">
       ${['Responds within minutes of every new review', 'Sounds like you - not a bot', 'Directly improves your Google Maps ranking'].map(item =>

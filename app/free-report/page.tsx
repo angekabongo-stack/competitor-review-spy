@@ -338,7 +338,7 @@ export default function FreeReportPage() {
             <div className="border border-cream-border rounded-xl p-5 space-y-3">
               <p className="text-cream font-semibold text-sm mb-1">What you still don&apos;t know:</p>
               {[
-                "Your competitor's exact response rate vs yours",
+                "Their star rating and 5-star share vs yours",
                 "How many reviews they're getting per month vs you",
                 "Their reputation score — and the exact gap between you",
                 "The 3 moves that close it fastest in your specific market",
@@ -357,7 +357,7 @@ export default function FreeReportPage() {
                 See their actual numbers.<br />$9. 60 seconds.
               </h2>
               <p className="text-cream-muted text-sm leading-relaxed mb-5">
-                Live Google data. Your business vs your specific competitor — side by side. Response rate, review velocity, gap score, and a priority action plan. One-time charge. No subscription.
+                Live Google data. Your business vs your specific competitor, side by side. Star rating, review velocity, 5-star share, and a priority action plan. One-time charge. No subscription.
               </p>
               <Link
                 href={`/analyze?email=${encodeURIComponent(email)}&business_url=${encodeURIComponent(url)}`}

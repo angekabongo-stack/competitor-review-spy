@@ -6,7 +6,7 @@ import LeadCaptureForm from './LeadCaptureForm';
 export const metadata: Metadata = {
   title: 'See How Your Competitor Beats You on Google Reviews',
   description:
-    'Side-by-side Google review comparison. Response rate, review count, star rating. $9 one-time report.',
+    'Side-by-side Google review comparison. Review count, star rating, and monthly velocity. $9 one-time report.',
   robots: { index: false, follow: false },
 };
 
@@ -22,9 +22,9 @@ const STATS = [
     label: 'Of businesses never respond to their negative reviews',
   },
   {
-    number: '+23%',
+    number: '3',
     unit: '',
-    label: 'More Google Maps views for businesses at 90%+ response rate',
+    label: 'Live metrics compared: rating, review volume, and 5-star share',
   },
 ];
 
@@ -79,7 +79,7 @@ export default function SpyReportPage() {
 
         <p className="text-cream-muted text-lg max-w-xl mx-auto mb-10 leading-relaxed">
           In 60 seconds, see exactly how your competitor&apos;s Google review strategy compares to
-          yours — response rate, review count, star rating, and more.
+          yours: review count, star rating, monthly velocity, and more.
         </p>
 
         <LeadCaptureForm />
@@ -118,15 +118,15 @@ export default function SpyReportPage() {
           <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
             <div className="bg-bg rounded-lg p-4 border border-cream-border">
               <p className="text-cream-muted mb-2 text-xs uppercase tracking-widest">Their stats</p>
-              <p className="text-green-positive font-semibold">94% response rate</p>
+              <p className="text-green-positive font-semibold">4.7 star rating</p>
               <p className="text-green-positive font-semibold">211 reviews</p>
-              <p className="text-green-positive font-semibold">&lt; 24h reply time</p>
+              <p className="text-green-positive font-semibold">11 new reviews / month</p>
             </div>
             <div className="bg-bg rounded-lg p-4 border border-cream-border">
               <p className="text-cream-muted mb-2 text-xs uppercase tracking-widest">My stats</p>
-              <p className="text-red-accent font-semibold">38% response rate</p>
+              <p className="text-red-accent font-semibold">4.2 star rating</p>
               <p className="text-red-accent font-semibold">67 reviews</p>
-              <p className="text-red-accent font-semibold">11 day avg reply</p>
+              <p className="text-red-accent font-semibold">2 new reviews / month</p>
             </div>
           </div>
           <p className="text-cream-muted text-sm leading-relaxed">

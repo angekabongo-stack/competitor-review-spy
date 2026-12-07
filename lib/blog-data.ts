@@ -175,7 +175,7 @@ Before you fix the gap, you need to know exactly how large it is. Running a **sm
 
 - Exactly how many reviews behind you are
 - What their monthly velocity is vs. yours
-- How your response rate compares
+- How your star rating and 5-star share compare
 - Where you're winning (use that as a template)
 
 [Competitor Review Spy](/analyze) pulls this data live for $9 — one report that gives you a complete picture of your competitive position and a clear priority list for what to fix first.
@@ -271,11 +271,11 @@ Knowing your response rate matters. Knowing it compared to your competitors matt
 
 If you're at 40% and your nearest competitor is at 80%, they're getting a sustained ranking advantage that compounds monthly. If you're at 75% and they're at 30%, that's a defensible moat you should maintain.
 
-[Competitor Review Spy](/analyze) shows you the response rate comparison across your business and up to 3 competitors — so you know exactly whether this metric is an opportunity or a risk.
+[Competitor Review Spy](/analyze) compares rating, review volume, monthly velocity, and 5-star share across your business and up to 3 competitors, so you know which gap is real.
 
 ---
 
-*Find out how your response rate compares to your top competitors. [Get your $9 report →](/analyze)*`,
+*Find out how your rating and review count compare to your top competitors. [Get your $9 report →](/analyze)*`,
   },
   {
     slug: 'google-review-audit-small-business',
@@ -348,7 +348,7 @@ For each of your top 2–3 competitors, record:
 
 Build a simple table with your business in the first row and competitors below. Circle the cells where you're behind. These are your priorities.
 
-This is exactly what a **small business review comparison** tool does — but faster. [Competitor Review Spy](/analyze) pulls live data and builds this comparison table for you in seconds, including metrics like review velocity and response rate that are hard to estimate manually.
+This is exactly what a **small business review comparison** tool does, but faster. [Competitor Review Spy](/analyze) pulls live data and builds this comparison table for you in seconds, including review count, star rating, monthly velocity, and 5-star share.
 
 ## Step 5: Identify Your Biggest Gaps
 

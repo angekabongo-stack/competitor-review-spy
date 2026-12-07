@@ -47,7 +47,7 @@ export default function HomePage() {
 
           <p className="text-cream-muted text-lg md:text-xl max-w-2xl mx-auto mb-4 leading-relaxed">
             Get a full side-by-side comparison: total reviews, average rating,
-            response rate, and 5-star percentage — for you and up to 3 rivals.
+            monthly velocity, and 5-star percentage, for you and up to 3 rivals.
           </p>
 
           <p className="text-cream-muted text-sm mb-10">
@@ -94,7 +94,7 @@ export default function HomePage() {
           Here&apos;s what you&apos;ll get
         </h2>
         <p className="text-cream-muted text-center mb-10">
-          8 sections of live, real-data intelligence — built from your actual Google reviews.
+          Live review intelligence built from your actual Google reviews.
         </p>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
@@ -103,18 +103,18 @@ export default function HomePage() {
             <div className="font-heading text-3xl text-red-accent mb-1">74</div>
             <p className="text-cream font-semibold text-sm mb-1">Review Health Score</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              A single 0–100 score measuring response rate, star rating, review volume, and 5-star share.
+              A single 0-100 score from star rating (50%), 5-star rate (33.3%), and review volume (16.7%).
             </p>
           </div>
           {/* 2 */}
           <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
             <div className="flex gap-1 mb-2 flex-wrap">
-              <span className="text-[10px] px-2 py-0.5 rounded border border-yellow-400/40 bg-yellow-400/10 text-yellow-400 font-semibold">#2 Response Rate</span>
-              <span className="text-[10px] px-2 py-0.5 rounded border border-red-accent/40 bg-red-accent/10 text-red-accent font-semibold">#3 Star Rating</span>
+              <span className="text-[10px] px-2 py-0.5 rounded border border-yellow-400/40 bg-yellow-400/10 text-yellow-400 font-semibold">#2 Star Rating</span>
+              <span className="text-[10px] px-2 py-0.5 rounded border border-red-accent/40 bg-red-accent/10 text-red-accent font-semibold">#3 Review Volume</span>
             </div>
             <p className="text-cream font-semibold text-sm mb-1">Competitive Rank Badges</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              See exactly where you rank vs. every competitor across 4 key review metrics.
+              See exactly where you rank vs. every competitor on star rating, review volume, and 5-star rate.
             </p>
           </div>
           {/* 3 */}
@@ -126,7 +126,7 @@ export default function HomePage() {
             </div>
             <p className="text-cream font-semibold text-sm mb-1">Side-by-Side Breakdown</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              Full comparison table: reviews, avg rating, response rate, monthly velocity, and 5-star rate.
+              Full comparison table: reviews, avg rating, monthly velocity, and 5-star rate.
             </p>
           </div>
           {/* 4 */}
@@ -138,25 +138,6 @@ export default function HomePage() {
             </p>
           </div>
           {/* 5 */}
-          <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
-            <div className="font-heading text-2xl text-cream mb-1">12 replies → 90%</div>
-            <p className="text-cream font-semibold text-sm mb-1">Catch-Up Calculator</p>
-            <p className="text-cream-muted text-xs leading-relaxed">
-              Exactly how many replies you need to hit the 90% threshold where Google Maps visibility jumps.
-            </p>
-          </div>
-          {/* 6 */}
-          <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
-            <div className="flex gap-3 mb-2">
-              <span className="font-heading text-xl text-green-positive">+23%</span>
-              <span className="font-heading text-xl text-green-positive">+18%</span>
-            </div>
-            <p className="text-cream font-semibold text-sm mb-1">Revenue Impact Estimate</p>
-            <p className="text-cream-muted text-xs leading-relaxed">
-              Projected uplift in profile views, direction requests, and monthly enquiries if you close the gap.
-            </p>
-          </div>
-          {/* 7 */}
           <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
             <div className="space-y-1 mb-2">
               <div className="flex items-center gap-2">

@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { authCallbackUrl } from '@/lib/site-url';
 
 function isValidEmail(val: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
@@ -14,6 +15,9 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [unconfirmed, setUnconfirmed] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [resendNote, setResendNote] = useState('');
   const router = useRouter();
 
   async function handleSubmit(e: FormEvent) {
@@ -37,15 +41,47 @@ export default function LoginPage() {
     const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
 
     if (authError) {
-      setError(authError.message === 'Invalid login credentials'
-        ? 'Incorrect email or password.'
-        : authError.message);
+      const code = (authError as { code?: string }).code;
+      const needsConfirm =
+        code === 'email_not_confirmed' ||
+        /email not confirmed/i.test(authError.message);
+      setUnconfirmed(needsConfirm);
+      setResendNote('');
+      setError(
+        needsConfirm
+          ? 'Confirm your email before you log in. Check your inbox for the link we sent at signup, or send it again.'
+          : authError.message === 'Invalid login credentials'
+            ? 'Incorrect email or password.'
+            : authError.message
+      );
       setLoading(false);
       return;
     }
 
     router.push('/dashboard');
     router.refresh();
+  }
+
+  async function resendConfirmation() {
+    setResending(true);
+    setResendNote('');
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resendError } = await supabase.auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: authCallbackUrl() },
+      });
+      setResendNote(
+        resendError
+          ? 'We could not send the email. Wait a minute and try again.'
+          : 'Confirmation email sent. Check your inbox.'
+      );
+    } catch {
+      setResendNote('We could not send the email. Wait a minute and try again.');
+    } finally {
+      setResending(false);
+    }
   }
 
   return (
@@ -69,7 +105,7 @@ export default function LoginPage() {
               type="email"
               placeholder="you@yourbusiness.com"
               value={email}
-              onChange={(e) => { setEmail(e.target.value); setError(''); }}
+              onChange={(e) => { setEmail(e.target.value); setError(''); setUnconfirmed(false); setResendNote(''); }}
               required
               className="w-full bg-cream-faint border border-cream-border rounded-lg px-4 py-3 text-cream placeholder:text-cream-muted focus:outline-none focus:border-red-accent transition-colors text-sm"
             />
@@ -90,8 +126,19 @@ export default function LoginPage() {
           </div>
 
           {error && (
-            <div className="bg-red-accent/10 border border-red-accent/40 rounded-lg px-4 py-3">
+            <div className="bg-red-accent/10 border border-red-accent/40 rounded-lg px-4 py-3 space-y-3">
               <p className="text-red-accent text-sm">{error}</p>
+              {unconfirmed && (
+                <button
+                  type="button"
+                  onClick={resendConfirmation}
+                  disabled={resending || !email}
+                  className="text-sm font-semibold text-cream underline disabled:opacity-60"
+                >
+                  {resending ? 'Sending…' : 'Resend confirmation email'}
+                </button>
+              )}
+              {resendNote && <p className="text-cream text-sm">{resendNote}</p>}
             </div>
           )}
 

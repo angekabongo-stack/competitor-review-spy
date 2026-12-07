@@ -70,7 +70,7 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
     <div style="background:rgba(255,50,50,0.06);border:1px solid rgba(255,50,50,0.2);border-radius:8px;padding:20px 24px;margin-bottom:24px;">
       <p style="color:#F5F2EB;font-size:15px;font-weight:700;margin:0 0 14px;">What you don't know yet:</p>
       ${[
-        "Your competitor's exact response rate vs yours",
+        "Their star rating and 5-star share vs yours",
         "How many reviews they're getting per month",
         "Their reputation score - and the gap between you",
         "The 3 moves that close the gap fastest in your market",

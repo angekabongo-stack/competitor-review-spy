@@ -64,27 +64,6 @@ function buildGapCards(
     });
   }
 
-  // Response rate gap
-  const topResponseComp = competitors.reduce((best, c) =>
-    c.response_rate > best.response_rate ? c : best
-  );
-  const responseGap = topResponseComp.response_rate - business.response_rate;
-  if (responseGap > 10) {
-    cards.push({
-      title: 'Response Rate Gap',
-      insight: `${topResponseComp.name} responds to ${topResponseComp.response_rate}% of reviews; you respond to ${business.response_rate}%. Google rewards consistent responders with better local pack visibility.`,
-      severity: responseGap > 30 ? 'critical' : 'warning',
-      metric: `${responseGap}% behind`,
-    });
-  } else {
-    cards.push({
-      title: 'Response Rate',
-      insight: `You're keeping up with — or beating — competitors on review responses. Keep this up; it signals trust to both Google and prospective customers.`,
-      severity: 'good',
-      metric: `${business.response_rate}% response rate`,
-    });
-  }
-
   // 5-star rate gap
   const top5StarComp = competitors.reduce((best, c) =>
     c.five_star_rate > best.five_star_rate ? c : best

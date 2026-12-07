@@ -132,7 +132,7 @@ const SALES: PoolEmail[] = [
       ${p("So I'm not going to pretend you haven't seen the pitch.")}
       ${h2("Here it is, plainly:")}
       ${p("Competitor Review Spy is a $9 tool.")}
-      ${p("It pulls live data from Google and shows you — side by side — exactly how your business compares to your top competitors on review count, average rating, response rate, and monthly velocity.")}
+      ${p("It pulls live data from Google and shows you, side by side, exactly how your business compares to your top competitors on review count, average rating, 5-star share, and monthly velocity.")}
       ${p("It takes 60 seconds to run. It gives you data specific to your business and your market, pulled in real time. Then it tells you exactly what to do about what it finds.")}
       ${p("No subscription. No recurring charge. One report, one decision.")}
       ${p("If that's worth $9 to you right now:")}
@@ -151,7 +151,7 @@ const SALES: PoolEmail[] = [
       ${p("This isn't meant to make you feel bad. It's meant to make the cost of waiting real.")}
       ${p("$9 is less than a coffee. One report takes 60 seconds. The data it gives you is worth more than any marketing tip, SEO guide, or business book you'll read this year.")}
       ${p("Because it's specific to your business, your competitor, your market.")}
-      ${p("Not an industry average. Not a guess. Their actual response rate, right now, today.")}
+      ${p("Not an industry average. Not a guess. Their review count, rating, and monthly pace, right now, today.")}
       ${cta("Get my report — $9 →", BASE_URL + "/analyze")}
       ${p("Stop guessing. Start knowing.")}
     `),
@@ -165,8 +165,8 @@ const SALES: PoolEmail[] = [
       ${stat("90%", "Where the top businesses in your market are heading")}
       ${p("The gap between those two numbers is the entire game.")}
       ${p("Everything else — star ratings, review count, SEO, ads — is secondary to this one metric in local search right now.")}
-      ${p("$9 shows you exactly where your specific competitor sits on that spectrum.")}
-      ${p("Not an industry average. Their actual response rate, today.")}
+      ${p("$9 shows you exactly where your specific competitor sits on rating, review count, and monthly pace.")}
+      ${p("Not an industry average. Their live Google numbers, today.")}
       ${p("One decision. $9. 60 seconds.")}
       ${cta("Get my spy report →", BASE_URL + "/analyze")}
       ${p("And if you want to close the gap automatically:")}

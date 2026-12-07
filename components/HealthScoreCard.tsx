@@ -1,5 +1,5 @@
 import type { BusinessAnalysis } from '@/lib/types';
-import { calcHealthScore, healthScoreLabel, calcCompetitiveRanks, rankLabel } from '@/lib/report-helpers';
+import { calcHealthScore, healthScoreLabel, calcCompetitiveRanks, rankLabel, HEALTH_SCORE_WEIGHT_COPY } from '@/lib/report-helpers';
 
 const rankColorClass: Record<number, string> = {};
 
@@ -78,15 +78,14 @@ export default function HealthScoreCard({
           <span>100</span>
         </div>
         <p className="text-cream-muted text-xs">
-          Weighted: response rate (40%) · star rating (30%) · 5-star conversion (20%) · review volume (10%)
+          {HEALTH_SCORE_WEIGHT_COPY}
         </p>
       </div>
 
       {/* Competitive ranks */}
       <div className="bg-cream-faint border border-cream-border rounded-2xl p-5">
         <p className="text-cream-muted text-xs uppercase tracking-widest mb-4">Your Competitive Rank</p>
-        <div className="grid grid-cols-4 divide-x divide-cream-border">
-          <RankBadge rank={ranks.responseRate.rank}  total={ranks.responseRate.total}  label="Response Rate" />
+        <div className="grid grid-cols-3 divide-x divide-cream-border">
           <RankBadge rank={ranks.avgRating.rank}     total={ranks.avgRating.total}     label="Star Rating" />
           <RankBadge rank={ranks.totalReviews.rank}  total={ranks.totalReviews.total}  label="Review Volume" />
           <RankBadge rank={ranks.fiveStarRate.rank}  total={ranks.fiveStarRate.total}  label="5-Star Rate" />

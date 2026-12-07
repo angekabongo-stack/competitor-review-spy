@@ -24,7 +24,7 @@ export const BUYERS_SEQUENCE: SequenceEmail[] = [
       ${p('Maria runs a 12-table Italian restaurant in Hamilton, Ontario.')}
       ${p('In March 2025, a disgruntled customer left a 1-star review claiming they found a hair in their pasta. The review went on for three paragraphs. It was brutal.')}
       ${p('Maria\'s old response? Nothing. She didn\'t know what to say, so she said nothing.')}
-      ${p('Three weeks later, she ran a Competitor Review Spy report on the restaurant across the street. Their response rate: 89%. Hers: 23%.')}
+      ${p('Three weeks later, she ran a Competitor Review Spy report on the restaurant across the street. Their review count: 211. Hers: 67. Their rating: 4.7. Hers: 4.2.')}
       ${quote('I didn\'t realize silence was the worst thing I could do. Every person who read that review saw my name and saw nothing back. It looked like I didn\'t care.', 'Maria R., Hamilton ON')}
       ${h2('What she did next:')}
       ${p('She started using ReviewReply AI to respond to every review — good, bad, and neutral — within 24 hours.')}
@@ -152,7 +152,7 @@ export const BUYERS_SEQUENCE: SequenceEmail[] = [
       ${p('Here\'s what we know happens in the first 30 days for most business owners who start systematically responding to reviews:')}
       ${p('→ Response rate jumps from 30–40% average to 70–85%<br>→ Google Maps profile views start trending up in week 3-4<br>→ At least one negative reviewer upgrades their rating')}
       ${p('But here\'s what we also know: if you haven\'t started yet, your competitor hasn\'t stopped.')}
-      ${p('Run another $9 report. See if anything shifted. Compare your response rate now vs when you first checked.')}
+      ${p('Run another $9 report. See if anything shifted. Compare your rating, review count, and monthly pace now vs when you first checked.')}
       ${p('The data tells you exactly where you need to focus.')}
       ${cta('Run a follow-up report →', BASE_URL + '/analyze')}
       ${p('Or if you\'re ready to automate the entire process:')}
@@ -182,7 +182,7 @@ export const BUYERS_SEQUENCE: SequenceEmail[] = [
       ${p('David runs a 6-person digital marketing agency in Ottawa. In 2024, he was losing clients because he couldn\'t answer a simple question:')}
       ${p('"Why does our competitor rank above us on Google Maps?"')}
       ${p('His answer used to be guesswork. Not anymore.')}
-      ${quote('The first time I ran a Competitor Review Spy report for a client, I pulled it up in the meeting and walked through their competitor\'s response rate vs theirs. The client went silent for 30 seconds. Then they asked: how do we fix this? That\'s a retention conversation.', 'David M., Ottawa ON')}
+      ${quote('The first time I ran a Competitor Review Spy report for a client, I pulled it up in the meeting and walked through their competitor\'s review count and star rating vs theirs. The client went silent for 30 seconds. Then they asked: how do we fix this? That\'s a retention conversation.', 'David M., Ottawa ON')}
       ${h2('What David built:')}
       ${p('He now runs spy reports for every new client as part of onboarding. And monthly competitive check-ins as an add-on service.')}
       ${stat('$9', 'Cost per competitor report')}

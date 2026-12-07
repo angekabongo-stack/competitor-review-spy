@@ -38,12 +38,12 @@ const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
         <h2 style="color:#F5F2EB;font-size:18px;margin:0 0 12px">What the data actually shows:</h2>
         <ul style="color:rgba(245,242,235,0.7);line-height:2;padding-left:20px;margin:0 0 24px">
           <li>68% of businesses never respond to negative reviews</li>
-          <li>90%+ response rate = 23% more Google Maps profile views</li>
+          <li>Review count, star rating, and monthly velocity are the gaps you can measure today</li>
           <li>Responding in 4 hours makes a negative review 3x more likely to get upgraded</li>
         </ul>
         <p style="color:rgba(245,242,235,0.7);line-height:1.7;margin:0 0 24px">
           You don't have to guess where you stand vs your top competitor.<br><br>
-          For $9, you get a full side-by-side breakdown - response rate, review count, star rating, and more. Live Google data. No guessing.
+          For $9, you get a full side-by-side breakdown: review count, star rating, monthly velocity, and 5-star share. Live Google data. No guessing.
         </p>
         <a href="https://competitor-review-spy.com/analyze" style="display:inline-block;background:#FF3232;color:white;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px">
           Get my $9 competitor report →
@@ -59,10 +59,10 @@ const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
       <div style="font-family:sans-serif;max-width:560px;margin:0 auto;padding:40px 24px;background:#080808;color:#F5F2EB">
         <h1 style="color:#FF3232;font-size:28px;text-transform:uppercase;letter-spacing:2px;margin:0 0 8px">Welcome!</h1>
         <p style="color:rgba(245,242,235,0.7);margin:0 0 24px">Thanks for subscribing to Competitor Review Spy tips.</p>
-        <h2 style="color:#F5F2EB;font-size:18px;margin:0 0 12px">Your first tip: Response rate moves rankings</h2>
+        <h2 style="color:#F5F2EB;font-size:18px;margin:0 0 12px">Your first tip: Rating and review volume are the gap you can see</h2>
         <p style="color:rgba(245,242,235,0.7);line-height:1.7;margin:0 0 24px">
-          Google has confirmed that responding to reviews improves local search visibility. Yet most small businesses respond to fewer than 30% of their reviews.<br><br>
-          The businesses ranking at the top of Google Maps typically respond to 70–85% of reviews - including negative ones. Start there.
+          Most owners know their own star rating. Fewer know how that rating, review count, and monthly pace compare with the business ranked above them.<br><br>
+          Start with those three numbers. They come from live Google data, and they show where to ask for reviews first.
         </p>
         <a href="https://competitor-review-spy.com/analyze" style="display:inline-block;background:#FF3232;color:white;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px">
           Compare your reviews to competitors →
