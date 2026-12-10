@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { getServiceSupabase } from '@/lib/supabase';
 import { addContactToList } from '@/lib/brevo';
+import { paidReportEmails } from '@/lib/email-audience';
+import { marketingFooterHtml, marketingSendFields, personalizeMarketingHtml, resendFromHeader } from '@/lib/email-marketing';
 import { isEmail, sanitizePlain } from '@/lib/security';
 import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
@@ -40,9 +42,7 @@ const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
         <a href="https://competitor-review-spy.com/analyze" style="display:inline-block;background:#FF3232;color:white;text-decoration:none;padding:14px 28px;border-radius:6px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px">
           Get my $9 competitor report →
         </a>
-        <p style="color:rgba(245,242,235,0.3);font-size:11px;margin-top:32px">
-          Unsubscribe anytime - reply "unsubscribe" to this email.
-        </p>
+        ${marketingFooterHtml()}
       </div>`,
   },
   default: {
@@ -59,9 +59,7 @@ const WELCOME_EMAILS: Record<string, { subject: string; html: string }> = {
         <a href="https://competitor-review-spy.com/analyze" style="display:inline-block;background:#FF3232;color:white;text-decoration:none;padding:12px 24px;border-radius:6px;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:1px">
           Compare your reviews to competitors →
         </a>
-        <p style="color:rgba(245,242,235,0.3);font-size:11px;margin-top:32px">
-          Unsubscribe anytime - reply "unsubscribe" to this email.
-        </p>
+        ${marketingFooterHtml()}
       </div>`,
   },
 };
@@ -82,37 +80,58 @@ export async function POST(req: NextRequest) {
     const resolvedSource = sanitizePlain(source ?? 'crs-blog', 40) || 'crs-blog';
     const supabase = getServiceSupabase();
     const resend = getResend();
+    const isBuyer = (await paidReportEmails([normalizedEmail])).has(normalizedEmail);
 
-    // Store in Supabase - non-fatal if table missing or duplicate
-    const { error: dbError } = await supabase
+    // A form submit is express consent, so clear a previous unsubscribe on this list.
+    const withFlag = await supabase
       .from('newsletter_subscribers')
-      .upsert({ email: normalizedEmail, source: resolvedSource }, { onConflict: 'email,source' });
-    if (dbError) console.warn('newsletter_subscribers upsert:', dbError.message);
+      .upsert(
+        { email: normalizedEmail, source: resolvedSource, unsubscribed: false },
+        { onConflict: 'email,source' },
+      );
+    if (withFlag.error) {
+      const { error: dbError } = await supabase
+        .from('newsletter_subscribers')
+        .upsert({ email: normalizedEmail, source: resolvedSource }, { onConflict: 'email,source' });
+      if (dbError) console.warn('newsletter_subscribers upsert:', dbError.message);
+    }
 
     // Add to Brevo for fb-ad leads so Brevo automation sequences can take over.
-    // A Brevo failure still lets the Resend welcome email send.
+    // Buyers are not enrolled in the sales drip. A Brevo failure still lets the welcome email send.
     let brevoContact: { ok: boolean } | undefined;
-    if (resolvedSource === 'fb-ad') {
+    const salesOptIn = resolvedSource === 'fb-ad' && !isBuyer;
+    if (salesOptIn) {
       brevoContact = await addContactToList(normalizedEmail, undefined, leadsListId(), {
         operation: 'newsletterAddContact',
         attributes: { SOURCE: resolvedSource },
       });
 
-      // Enroll in 60-day leads drip sequence - first email sends on day 2
       const firstEmailAt = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
       await supabase
         .from('email_sequences')
         .upsert(
-          { email: normalizedEmail, list_type: 'leads', next_send_at: firstEmailAt.toISOString() },
-          { onConflict: 'email,list_type' }
+          {
+            email: normalizedEmail,
+            list_type: 'leads',
+            next_send_at: firstEmailAt.toISOString(),
+            unsubscribed: false,
+            finished: false,
+          },
+          { onConflict: 'email,list_type' },
         )
         .then(({ error }) => {
           if (error) console.warn('email_sequences enroll leads:', error.message);
         });
     }
 
-    const { subject, html } = WELCOME_EMAILS[resolvedSource] ?? WELCOME_EMAILS.default;
-    await resend.emails.send({ from: `ReviewReply AI <${FROM}>`, to: normalizedEmail, subject, html });
+    const template = salesOptIn ? WELCOME_EMAILS['fb-ad'] : WELCOME_EMAILS.default;
+    await resend.emails.send({
+      from: resendFromHeader(FROM),
+      to: normalizedEmail,
+      subject: template.subject,
+      html: personalizeMarketingHtml(template.html, normalizedEmail),
+      ...marketingSendFields(normalizedEmail),
+    });
 
     return NextResponse.json(
       brevoContact ? { ok: true, brevo: { contact: brevoContact.ok } } : { ok: true },

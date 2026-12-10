@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
-import { sendResultsEmail, sendFollowUpEmail } from '@/lib/resend';
+import { sendResultsEmail } from '@/lib/resend';
 import { sendWelcomeEmail } from '@/lib/brevo';
+import { enrollBuyerDrip, stopSalesEmails } from '@/lib/email-audience';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -80,9 +81,8 @@ export async function POST(req: NextRequest) {
             .data?.user?.user_metadata?.name
         : undefined;
 
-      const [, , welcome] = await Promise.all([
+      const [, welcome] = await Promise.all([
         sendResultsEmail(record.email, businessData, filteredCompetitors),
-        sendFollowUpEmail(record.email, businessData.name),
         sendWelcomeEmail(record.email, userName),
       ]);
       brevoWelcome = welcome.ok;
@@ -93,28 +93,9 @@ export async function POST(req: NextRequest) {
         .eq('id', analysisId);
     }
 
-    // Enroll buyer in 60-day nurture + ReviewReply AI upsell sequence (day 1)
-    const firstEmailAt = new Date(Date.now() + 1 * 24 * 60 * 60 * 1000);
-    await supabase
-      .from('email_sequences')
-      .upsert(
-        { email: record.email, list_type: 'buyers', next_send_at: firstEmailAt.toISOString() },
-        { onConflict: 'email,list_type' }
-      )
-      .then(({ error }) => {
-        if (error) console.warn('email_sequences enroll buyers:', error.message);
-      });
-
-    // Remove from leads sequence if they were a lead first.
-    // Missing table is non-fatal: the paid report was already stored and emailed.
-    await supabase
-      .from('email_sequences')
-      .update({ unsubscribed: true })
-      .eq('email', record.email)
-      .eq('list_type', 'leads')
-      .then(({ error: unsubError }) => {
-        if (unsubError) console.warn('email_sequences unsubscribe leads:', unsubError.message);
-      });
+    // Buyers leave sales sequences. The buyers drip (including the day-2 follow-up) still runs.
+    await stopSalesEmails(record.email);
+    await enrollBuyerDrip(record.email);
   }
 
   return NextResponse.json(

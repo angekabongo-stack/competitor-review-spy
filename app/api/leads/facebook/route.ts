@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServiceSupabase } from '@/lib/supabase';
 import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
 import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
+import { paidReportEmails, stopSalesEmails } from '@/lib/email-audience';
 import { isEmail, sanitizePlain } from '@/lib/security';
 import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
@@ -29,8 +30,9 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = getServiceSupabase();
+  const isBuyer = (await paidReportEmails([email])).has(email);
 
-  // Skip duplicates silently
+  // Skip duplicates silently. A buyer is removed from the sales rotation.
   const { data: existing } = await supabase
     .from('facebook_leads')
     .select('id')
@@ -38,7 +40,20 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
 
   if (existing) {
+    if (isBuyer) await stopSalesEmails(email);
     return NextResponse.json({ ok: true });
+  }
+
+  if (isBuyer) {
+    await supabase.from('facebook_leads').insert({
+      email,
+      name,
+      source: 'facebook_ad',
+      unsubscribed: true,
+      finished: true,
+      last_scheduled_index: 8,
+    });
+    return NextResponse.json({ ok: true, brevo: { contact: false, email: false } });
   }
 
   let { error: insertError } = await supabase.from('facebook_leads').insert({

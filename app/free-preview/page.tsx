@@ -36,7 +36,7 @@ export default function FreePreviewPage() {
         (window as any).fbq('track', 'Lead');
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Something went wrong — try again.');
+      setError(err instanceof Error ? err.message : 'Something went wrong - try again.');
     } finally {
       setLoading(false);
     }
@@ -56,34 +56,34 @@ export default function FreePreviewPage() {
             </div>
             <h1 className="font-heading text-5xl text-cream tracking-wide mb-4">Check your inbox.</h1>
             <p className="text-cream-muted text-base leading-relaxed mb-8">
-              Your breakdown is on its way. We&apos;ll show you exactly what separates the top-ranked businesses from everyone else — and what to do about it.
+              Your breakdown is on its way. We&apos;ll show you exactly what separates the top-ranked businesses from everyone else - and what to do about it.
             </p>
             <p className="text-cream-muted text-sm mb-4">Want the full live data on YOUR competitor right now?</p>
             <Link
               href="/analyze"
               className="inline-block bg-red-accent hover:bg-red-hover text-white font-heading text-xl tracking-widest px-8 py-4 rounded-lg transition-all duration-150 hover:shadow-[0_0_30px_rgba(255,50,50,0.35)]"
             >
-              Get my competitor report — $9 →
+              Get my competitor report - $9 →
             </Link>
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-10 items-start">
 
-            {/* Left — form */}
+            {/* Left - form */}
             <div>
               <p className="text-red-accent text-xs font-semibold uppercase tracking-widest mb-3">Free breakdown</p>
               <h1 className="font-heading text-4xl md:text-5xl text-cream tracking-wide mb-4 leading-none">
                 Is your competitor outranking you on Google?
               </h1>
               <p className="text-cream-muted text-sm leading-relaxed mb-6">
-                Enter your email and we&apos;ll send you a breakdown of exactly what the top-ranked local businesses do differently — and the 3 moves that close the gap fastest.
+                Enter your email and we&apos;ll send you a breakdown of exactly what the top-ranked local businesses do differently - and the 3 moves that close the gap fastest.
               </p>
 
               {/* Social proof */}
               <div className="flex gap-5 mb-7">
                 <div>
-                  <p className="font-heading text-2xl text-red-accent">4,200+</p>
-                  <p className="text-cream-muted text-xs mt-0.5 leading-snug">businesses checked their data</p>
+                  <p className="font-heading text-2xl text-red-accent">Live</p>
+                  <p className="text-cream-muted text-xs mt-0.5 leading-snug">Google review data for your market</p>
                 </div>
                 <div>
                   <p className="font-heading text-2xl text-red-accent">Free</p>
@@ -132,10 +132,10 @@ export default function FreePreviewPage() {
               </div>
             </div>
 
-            {/* Right — live data preview */}
+            {/* Right - live data preview */}
             <div>
               <p className="text-cream-muted text-xs uppercase tracking-widest font-semibold mb-3">
-                Sample — this is the kind of data you&apos;ll understand
+                Sample - this is the kind of data you&apos;ll understand
               </p>
 
               <div className="bg-cream-faint border border-cream-border rounded-xl p-5 space-y-4">

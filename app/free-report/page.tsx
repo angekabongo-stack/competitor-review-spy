@@ -77,7 +77,7 @@ export default function FreeReportPage() {
       setSnapshot(await res.json());
       setStep('teaser');
     } catch {
-      setUrlError('Network error — please check your connection and try again.');
+      setUrlError('Network error - please check your connection and try again.');
       setStep('input');
     }
   }
@@ -114,7 +114,7 @@ export default function FreeReportPage() {
 
       setStep('done');
     } catch {
-      setEmailError('Something went wrong — please try again.');
+      setEmailError('Something went wrong - please try again.');
     } finally {
       setEmailLoading(false);
     }
@@ -136,7 +136,7 @@ export default function FreeReportPage() {
               See where you actually stand.
             </h1>
             <p className="text-cream-muted text-base leading-relaxed mb-8">
-              Paste your Google Business URL below. We&apos;ll pull your live review data in seconds — free. No card, no signup.
+              Paste your Google Business URL below. We&apos;ll pull your live review data in seconds - free. No card, no signup.
             </p>
 
             <form onSubmit={handleUrlSubmit} className="space-y-4">
@@ -175,7 +175,7 @@ export default function FreeReportPage() {
             </form>
 
             <div className="mt-10 pt-8 border-t border-cream-border flex gap-10">
-              {[['4,200+', 'businesses checked'], ['Free', 'no card, instant'], ['Live', 'real Google data']].map(([val, label]) => (
+              {[['Live', 'Google review data'], ['Free', 'no card, instant'], ['Yours', 'your own listing']].map(([val, label]) => (
                 <div key={label}>
                   <p className="font-heading text-2xl text-red-accent">{val}</p>
                   <p className="text-cream-muted text-xs mt-0.5">{label}</p>
@@ -209,10 +209,10 @@ export default function FreeReportPage() {
               <p className="text-cream-muted text-sm mt-1">{snapshot.formatted_address}</p>
             </div>
 
-            {/* Your stats — unlocked */}
+            {/* Your stats - unlocked */}
             <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
               <p className="text-cream-muted text-xs uppercase tracking-widest font-semibold mb-4">
-                Your business — live data ✓
+                Your business - live data ✓
               </p>
               <div className="grid grid-cols-3 gap-3 mb-5">
                 {[
@@ -232,12 +232,12 @@ export default function FreeReportPage() {
               </p>
             </div>
 
-            {/* Competitor section — blurred */}
+            {/* Competitor section - blurred */}
             <div className="relative bg-cream-faint border border-cream-border rounded-xl p-5 overflow-hidden">
               {/* Blurred placeholder underneath */}
               <div className="blur-sm select-none pointer-events-none" aria-hidden>
                 <p className="text-cream-muted text-xs uppercase tracking-widest font-semibold mb-4">
-                  Competitor #1 — live data
+                  Competitor #1 - live data
                 </p>
                 <div className="grid grid-cols-3 gap-3 mb-5">
                   {['███', '████', '██'].map((v, i) => (
@@ -271,7 +271,7 @@ export default function FreeReportPage() {
             {/* Email gate */}
             <div className="bg-red-accent/5 border border-red-accent/20 rounded-xl p-5">
               <h2 className="font-heading text-2xl text-cream tracking-wide mb-1">
-                Unlock the full breakdown — free
+                Unlock the full breakdown - free
               </h2>
               <p className="text-cream-muted text-sm mb-4">
                 We&apos;ll email you exactly where the gap is between you and your top competitor, and the 3 moves to close it.
@@ -300,19 +300,19 @@ export default function FreeReportPage() {
           </div>
         )}
 
-        {/* ── STEP: Done — upsell ───────────────────────────────────────── */}
+        {/* ── STEP: Done - upsell ───────────────────────────────────────── */}
         {step === 'done' && snapshot && (
           <div className="space-y-6">
             <div>
               <div className="inline-flex items-center gap-2 bg-green-positive/10 border border-green-positive/30 rounded-full px-4 py-1.5 mb-5">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-positive" />
                 <span className="text-green-positive text-xs font-semibold uppercase tracking-widest">
-                  Breakdown sent — check your inbox
+                  Breakdown sent - check your inbox
                 </span>
               </div>
               <h1 className="font-heading text-5xl text-cream tracking-wide mb-3">You&apos;re in.</h1>
               <p className="text-cream-muted text-base leading-relaxed">
-                Your breakdown is on its way. While it lands — here&apos;s what it means.
+                Your breakdown is on its way. While it lands - here&apos;s what it means.
               </p>
             </div>
 
@@ -340,7 +340,7 @@ export default function FreeReportPage() {
               {[
                 "Their star rating and 5-star share vs yours",
                 "How many reviews they're getting per month vs you",
-                "Their reputation score — and the exact gap between you",
+                "Their reputation score - and the exact gap between you",
                 "The 3 moves that close it fastest in your specific market",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-3">
@@ -368,7 +368,7 @@ export default function FreeReportPage() {
                   }
                 }}
               >
-                Get my competitor report — $9 →
+                Get my competitor report - $9 →
               </Link>
               <p className="text-cream-muted text-xs text-center mt-3">
                 Secure payment via Stripe · One-time charge · No subscription

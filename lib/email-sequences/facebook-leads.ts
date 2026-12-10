@@ -1,4 +1,4 @@
-import { SequenceEmail, wrap, h1, h2, p, stat, cta, quote, twoCol, BASE_URL, REPLY_URL } from './shared';
+import { SequenceEmail, wrap, h1, h2, p, stat, cta, twoCol, BASE_URL, REPLY_URL } from './shared';
 
 export const FACEBOOK_LEADS_SEQUENCE: SequenceEmail[] = [
   {
@@ -10,45 +10,30 @@ export const FACEBOOK_LEADS_SEQUENCE: SequenceEmail[] = [
       ${p("That already puts you ahead of the business owner who scrolled past, told themselves they'd deal with it later, and went back to running their business blind.")}
       ${p("So let me respect your time and be direct.")}
       ${h2("Here's what's actually at stake.")}
-      ${p("Right now, your top competitor is either building a Google review advantage you don't have — or they're sitting on the same blindspot you are.")}
+      ${p("Right now, your top competitor is either building a Google review advantage you don't have - or they're sitting on the same blindspot you are.")}
       ${p("Both scenarios are worth knowing.")}
       ${p("If they're ahead: you need to know by how much, and where to close the gap.")}
       ${p("If they're not: you have a window to move first. Those windows don't stay open.")}
-      ${stat("41%", "Average Google review response rate for local businesses — the easiest benchmark to beat in most markets")}
-      ${p("Over the next couple of weeks, I'm going to share exactly how other business owners used that gap to their advantage.")}
-      ${p("Real stories. Real numbers. No fluff.")}
+      ${stat("41%", "Average Google review response rate for local businesses - the easiest benchmark to beat in most markets")}
+      ${p("Over the next couple of weeks, I'll use illustrative examples of how that gap can show up. They are not customer stories and they are not quotes.")}
       ${p("And if you want to skip ahead and just see your own data:")}
-      ${cta("See your competitor's actual numbers — $9 →", BASE_URL + "/analyze")}
+      ${cta("See your competitor's actual numbers - $9 →", BASE_URL + "/analyze")}
       ${p("Live Google data. 60 seconds. No subscription.")}
     `),
   },
   {
     day: 3,
-    subject: "She cut her ad spend in half and ranked #1. No tricks.",
+    subject: "An example: ads down, replies up",
     html: wrap(`
-      ${h1("No ads. Just data. And one $9 decision.")}
-      ${p("Sarah runs a women's clothing boutique in Kitchener, Ontario.")}
-      ${p("In 2024, she was spending $800 a month on Facebook ads and still watching the competitor two doors down take more of her customers every month.")}
-      ${p("She ran a Competitor Review Spy report as a last resort. She expected to feel validated — to see that her competitor was sloppy, inconsistent, behind.")}
-      ${p("Instead, she saw this:")}
+      ${h1("An illustrative example, not a customer.")}
+      ${p("Picture a clothing shop spending about $800 a month on ads while a nearby shop keeps winning the same customers.")}
+      ${p("In this sketch, both businesses almost never reply to reviews. If nobody in a category replies, the first one to start is easier to notice. That is the example. It is not a rank, a city, or a savings claim.")}
       ${twoCol(
-        { label: "Competitor response rate", value: "11%", color: "#FF3232" },
-        { label: "Sarah's response rate", value: "8%", color: "#FF3232" }
+        { label: "Nearby shop, replies", value: "Rare", color: "#FF3232" },
+        { label: "This shop, replies", value: "Rare", color: "#FF3232" }
       )}
-      ${p("Both terrible. Both leaving the exact same advantage on the table.")}
-      ${p("But here's what Sarah understood that most business owners miss:")}
-      ${p("If nobody in her category was responding, the first one to start would own it.")}
-      ${p("Sarah cut her ad spend in half. She took that energy and put it into one thing: responding to every Google review within 24 hours.")}
-      ${quote(
-        "I stopped paying for visibility and started earning it. Within 90 days I was ranking in the top 3 for 'women's clothing Kitchener' — without a single dollar in ads.",
-        "Sarah M., Kitchener ON"
-      )}
-      ${stat("#1", "Google Maps ranking (was page 3)")}
-      ${stat("91%", "Response rate (was 8%)")}
-      ${stat("$400/month", "Saved on ad spend")}
-      ${p("The first move was knowing where she stood. One $9 report.")}
-      ${p("Same opportunity might be sitting wide open in your market right now.")}
-      ${cta("Get your $9 spy report →", BASE_URL + "/analyze")}
+      ${p("Your market might not look like this. One $9 report shows the live numbers. No subscription.")}
+      ${cta("Get your $9 spy report", BASE_URL + "/analyze")}
     `),
   },
   {
@@ -60,45 +45,31 @@ export const FACEBOOK_LEADS_SEQUENCE: SequenceEmail[] = [
       ${p('"If I could just get to 4.5..."')}
       ${p("The star rating isn't what's moving Google Maps rankings in 2026.")}
       ${h2("It's response rate.")}
-      ${p("There's a threshold — 90% — where something measurable and documented happens:")}
+      ${p("There's a threshold - 90% - where something measurable and documented happens:")}
       ${stat("+23%", "More Google Maps profile views")}
       ${stat("+18%", "More direction requests")}
       ${stat("3x", "More likely to turn a negative review into a positive outcome")}
       ${p("The average local business sits at 41%.")}
-      ${p("That gap — from 41% to 90% — is your entire competitive opportunity in local search right now.")}
+      ${p("That gap - from 41% to 90% - is your entire competitive opportunity in local search right now.")}
       ${h2("Here's what most people get wrong:")}
       ${p("They think they need more reviews. They don't.")}
       ${p("They need a higher response rate on the reviews they already have.")}
       ${p("A business with 50 reviews and a 92% response rate will consistently outrank a business with 300 reviews and a 30% response rate. Across industries. Across markets.")}
       ${p("Your competitor might be at 89% and pulling ahead while you read this. Or they might be at 23% and handing you the entire market.")}
       ${p("The $9 report tells you which one it is. Live Google data.")}
-      ${cta("Find out where they actually stand — $9 →", BASE_URL + "/analyze")}
+      ${cta("Find out where they actually stand - $9 →", BASE_URL + "/analyze")}
       ${p("60 seconds to run. No subscription. Just the data.")}
     `),
   },
   {
     day: 12,
-    subject: "He almost didn't run the report. His Friday nights changed because he did.",
+    subject: "An example: fine can still hide a gap",
     html: wrap(`
-      ${h1("He almost didn't run it.")}
-      ${p("Carlos owns a Brazilian steakhouse in downtown Toronto.")}
-      ${p("Business was fine. Reviews were decent. 4.3 stars, about 150 Google reviews. Steady traffic.")}
-      ${p('"Fine" is a dangerous place to be. Fine means you don\'t look too closely.')}
-      ${p("His business partner convinced him to run a Competitor Review Spy report on the Mediterranean place two doors down. Carlos expected validation. He expected to feel better about himself.")}
-      ${p("He didn't.")}
-      ${quote(
-        "Their response rate was 88%. Mine was 26%. I'd been proud of my 4.3 stars — but they had a 4.4 and a response rate triple mine. I understood immediately why they had a 45-minute wait on Friday nights and I had empty tables.",
-        "Carlos D., Toronto ON"
-      )}
-      ${h2("What happened next:")}
-      ${p("Carlos started responding to every review. Every single one — 1-star, 5-star, everything in between.")}
-      ${p("Within 90 days he hit 85% response rate. Google Maps profile views were up 31%.")}
-      ${p("Friday wait times at Carlos's restaurant? Now 30 minutes.")}
-      ${p("The $9 he spent on the report was the most leveraged $9 of his year.")}
-      ${p("His competitor still has more reviews. They're still ranked below him.")}
-      ${p("Because he shows up and they don't.")}
-      ${p("What will yours reveal?")}
-      ${cta("Get your $9 spy report →", BASE_URL + "/analyze")}
+      ${h1("An illustrative example, not a customer.")}
+      ${p("Picture a restaurant that feels fine. The rating is respectable, reviews come in, and traffic is steady.")}
+      ${p("In this sketch, the place nearby has a similar star rating and replies much more often. The example does not claim a wait time, a view count, or a rank.")}
+      ${p("The question the report answers is simpler: who is replying, and who is not?")}
+      ${cta("Get your $9 spy report", BASE_URL + "/analyze")}
     `),
   },
   {
@@ -117,13 +88,13 @@ export const FACEBOOK_LEADS_SEQUENCE: SequenceEmail[] = [
       ${p("And then it tells you exactly what to do about what it finds.")}
       ${p("No subscription. No recurring charge. One report, one decision.")}
       ${p("If that's worth $9 to you right now:")}
-      ${cta("Get my competitor report — $9 →", BASE_URL + "/analyze")}
-      ${p("If it's not — genuinely, no hard feelings. You know where to find us when the moment is right.")}
+      ${cta("Get my competitor report - $9 →", BASE_URL + "/analyze")}
+      ${p("If it's not - genuinely, no hard feelings. You know where to find us when the moment is right.")}
       ${p("Either way, you now know which review gaps are worth closing. That part was always free.")}
-      ${p("And when you're ready to start responding automatically — like the businesses in these emails did:")}
+      ${p("And when you're ready to start responding automatically - like the businesses in these emails did:")}
       ${cta("Try ReviewReply AI →", REPLY_URL)}
       ${p("Thank you for being here.")}
-      ${p("— The Competitor Review Spy team")}
+      ${p("The Competitor Review Spy team")}
     `),
   },
 ];

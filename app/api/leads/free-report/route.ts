@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServiceSupabase } from '@/lib/supabase';
 import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
+import { marketingFooterHtml } from '@/lib/email-marketing';
+import { paidReportEmails, stopSalesEmails } from '@/lib/email-audience';
 import { clampNumber, escapeHtml, isEmail, safeHexColor, sanitizePlain } from '@/lib/security';
 import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
@@ -93,12 +95,7 @@ function welcomeEmailHtml(p: SnapshotPayload): string {
       Secure payment via Stripe · One-time charge · No subscription
     </p>
 
-    <div style="border-top:1px solid rgba(245,242,235,0.1);padding-top:20px;">
-      <p style="color:rgba(245,242,235,0.3);font-size:11px;margin:0;">
-        © ${new Date().getFullYear()} Competitor Review Spy · competitor-review-spy.com<br>
-        Unsubscribe anytime - reply "unsubscribe" to this email.
-      </p>
-    </div>
+    ${marketingFooterHtml()}
   </div>
 </body>
 </html>`;
@@ -132,20 +129,28 @@ export async function POST(req: NextRequest) {
   body.formatted_address = sanitizePlain(body.formatted_address, 200);
   body.score_label = sanitizePlain(body.score_label, 40);
   const supabase = getServiceSupabase();
+  const isBuyer = (await paidReportEmails([email])).has(email);
 
-  // Skip duplicate - return ok silently so the UI still progresses
+  // Skip duplicate - return ok silently so the UI still progresses.
+  // Buyers still receive the snapshot they asked for, but not the sales rotation.
   const { data: existing } = await supabase
     .from('facebook_leads')
     .select('id')
     .eq('email', email)
     .maybeSingle();
 
+  if (isBuyer) {
+    await stopSalesEmails(email);
+  }
+
   if (!existing) {
     let { error: insertError } = await supabase.from('facebook_leads').insert({
       email,
       name,
       source: 'free_report',
-      last_scheduled_index: 0,
+      last_scheduled_index: isBuyer ? 8 : 0,
+      unsubscribed: isBuyer,
+      finished: isBuyer,
     });
     if (insertError) {
       const retry = await supabase.from('facebook_leads').insert({
@@ -157,6 +162,8 @@ export async function POST(req: NextRequest) {
     }
     if (insertError) {
       console.error('free-report lead insert skipped:', insertError.message);
+    } else if (isBuyer) {
+      await stopSalesEmails(email);
     }
   }
 

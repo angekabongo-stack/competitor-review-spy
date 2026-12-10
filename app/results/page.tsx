@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
-import { sendResultsEmail, sendFollowUpEmail } from '@/lib/resend';
+import { sendResultsEmail } from '@/lib/resend';
+import { enrollBuyerDrip, stopSalesEmails } from '@/lib/email-audience';
 import ComparisonTable from '@/components/ComparisonTable';
 import GapAnalysisCards from '@/components/GapAnalysisCard';
 import HealthScoreCard from '@/components/HealthScoreCard';
@@ -62,7 +63,7 @@ async function getOrFetchAnalysis(
 
   if (updated) {
     await sendResultsEmail(record.email, businessData, competitorsData);
-    await sendFollowUpEmail(record.email, businessData.name);
+    await enrollBuyerDrip(record.email);
   }
 
   return { business: businessData, competitors: competitorsData };
@@ -110,6 +111,10 @@ export default async function ResultsPage({ searchParams }: Props) {
     .single();
 
   if (error || !record) notFound();
+
+  if (record.email) {
+    await stopSalesEmails(record.email);
+  }
 
   // Update stripe_session_id if not yet stored (webhook may still be in flight)
   if (!record.stripe_session_id) {
@@ -278,18 +283,6 @@ export default async function ResultsPage({ searchParams }: Props) {
         </section>
       </div>
 
-      {/* Footer */}
-      <footer className="border-t border-cream-border px-6 py-8 mt-12 text-center">
-        <p className="text-cream-muted text-xs">
-          © {new Date().getFullYear()} Competitor Review Spy · Questions?{' '}
-          <a
-            href="mailto:support@competitor-review-spy.com"
-            className="hover:text-red-accent transition-colors"
-          >
-            support@competitor-review-spy.com
-          </a>
-        </p>
-      </footer>
     </main>
   );
 }

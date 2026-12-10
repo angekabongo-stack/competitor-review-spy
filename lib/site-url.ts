@@ -12,7 +12,13 @@ export function publicSiteOrigin(): string {
   return '';
 }
 
-export function authCallbackUrl(): string {
+const RESET_PATH = '/reset-password';
+
+export function authCallbackUrl(nextPath?: string): string {
   const origin = publicSiteOrigin();
-  return origin ? `${origin}/auth/callback` : '/auth/callback';
+  const path =
+    nextPath === RESET_PATH
+      ? `/auth/callback?next=${encodeURIComponent(RESET_PATH)}`
+      : '/auth/callback';
+  return origin ? `${origin}${path}` : path;
 }

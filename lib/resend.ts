@@ -11,6 +11,7 @@ import {
   rankColor,
   HEALTH_SCORE_WEIGHT_COPY,
 } from './report-helpers';
+import { resendFromHeader } from './email-marketing';
 
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@competitor-review-spy.com';
 
@@ -222,45 +223,6 @@ function resultsEmailHtml(
 </html>`;
 }
 
-// ─── Follow-up email (unchanged) ──────────────────────────────────────────────
-function followUpEmailHtml(businessName: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head><meta charset="utf-8"><title>5 Tips to Beat Your Competitors on Google Reviews</title></head>
-<body style="margin:0;padding:0;background:#080808;font-family:'DM Sans',Arial,sans-serif;color:#F5F2EB;">
-  <div style="max-width:640px;margin:0 auto;padding:40px 24px;">
-    <h1 style="font-size:24px;letter-spacing:2px;text-transform:uppercase;color:#FF3232;margin:0 0 8px;">
-      5 Ways to Close the Review Gap
-    </h1>
-    <p style="color:rgba(245,242,235,0.6);margin:0 0 32px;">
-      Hi ${escapeHtml(businessName)}, here are the highest-leverage moves to outrank your competitors on Google reviews.
-    </p>
-    ${[
-      ['Ask at the right moment', 'Request a review immediately after a positive interaction - delivery, checkout, or service completion. Strike while the sentiment is hot.'],
-      ['Text > email for review requests', 'SMS review requests convert at 3–5× the rate of email. Keep it short: "Hi [Name], glad we could help! Mind leaving us a quick Google review? [link]"'],
-      ['Respond to every review within 24 h', 'Google\'s algorithm rewards businesses that engage with reviews. Responding also shows prospective customers you care - and turns neutral reviews into repeat business.'],
-      ['Make it frictionless', 'Create a short.link or QR code directly to your Google review form. Put it on receipts, packaging, and your email signature.'],
-      ['Turn 3-star reviews into 5-star ones', 'Reply privately to unhappy customers, resolve the issue, then gently ask if they\'d update their review. Many will.'],
-    ].map(([title, body], i) => `
-      <div style="border-left:3px solid #FF3232;padding:0 0 0 20px;margin:0 0 24px;">
-        <h3 style="color:#F5F2EB;margin:0 0 8px;font-size:15px;">${i + 1}. ${title}</h3>
-        <p style="color:rgba(245,242,235,0.7);margin:0;font-size:14px;line-height:1.7;">${body}</p>
-      </div>`).join('')}
-    <div style="background:#1a0000;border:1px solid #FF3232;border-radius:8px;padding:24px;margin-top:32px;">
-      <p style="color:#F5F2EB;margin:0 0 12px;font-weight:700;">Skip the manual work - automate review responses in minutes.</p>
-      <a href="https://reviewreplyai.ca" style="display:inline-block;background:#FF3232;color:#F5F2EB;text-decoration:none;padding:12px 24px;border-radius:4px;font-weight:700;font-size:14px;letter-spacing:1px;text-transform:uppercase;">
-        Start with ReviewReplyAI →
-      </a>
-    </div>
-    <p style="color:rgba(245,242,235,0.3);font-size:12px;margin-top:32px;">
-      You purchased a Competitor Review Spy report. Unsubscribe: reply "unsubscribe".
-    </p>
-  </div>
-</body>
-</html>`;
-}
-
-// ─── Exports ──────────────────────────────────────────────────────────────────
 export async function sendResultsEmail(
   to: string,
   business: BusinessAnalysis,
@@ -268,7 +230,7 @@ export async function sendResultsEmail(
 ): Promise<void> {
   try {
     await getResend().emails.send({
-      from: FROM,
+      from: resendFromHeader(FROM),
       to,
       subject: `Your Review Intelligence Report is Ready: ${sanitizePlain(business.name)}`,
       html: resultsEmailHtml(business, competitors),
@@ -278,21 +240,3 @@ export async function sendResultsEmail(
   }
 }
 
-export async function sendFollowUpEmail(
-  to: string,
-  businessName: string
-): Promise<void> {
-  const scheduledAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
-  try {
-    const resend = getResend();
-    await resend.emails.send({
-      from: FROM,
-      to,
-      subject: `5 Ways to Close the Review Gap (follow-up from Competitor Review Spy)`,
-      html: followUpEmailHtml(businessName),
-      scheduledAt,
-    } as Parameters<typeof resend.emails.send>[0]);
-  } catch (err) {
-    console.error('sendFollowUpEmail error:', err);
-  }
-}
