@@ -47,8 +47,17 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: liveKeyOnPreview }, { status: 403 });
     }
 
-    // Capture lead in Brevo before Stripe. This also catches checkout abandoners.
-    addContactToList(email, email.split('@')[0], BREVO_LEADS_LIST_ID).catch(() => {});
+    // Capture the lead in Brevo before Stripe, including people who abandon checkout.
+    // A Brevo failure is logged and reported. It must not block the Checkout session.
+    const brevoContact = addContactToList(
+      email,
+      email.split('@')[0],
+      BREVO_LEADS_LIST_ID,
+      { operation: 'checkoutAddContact' },
+    ).catch(() => {
+      console.error('[brevo] checkoutAddContact failed status=0 message=request failed');
+      return { ok: false, status: 0, message: 'request failed' };
+    });
 
     // Only attach a user id from the signed-in session. Never trust one from the body.
     // If analyses.user_id does not exist yet, retry without it so checkout still starts.
@@ -115,7 +124,8 @@ export async function POST(req: NextRequest) {
       cancel_url: `${baseUrl}/analyze`,
     });
 
-    return NextResponse.json({ checkoutUrl: session.url });
+    const contact = await brevoContact;
+    return NextResponse.json({ checkoutUrl: session.url, brevo: { contact: contact.ok } });
   } catch (err) {
     console.error('create-checkout error:', err);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

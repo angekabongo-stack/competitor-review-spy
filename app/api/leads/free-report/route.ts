@@ -160,12 +160,23 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  // Add to Brevo list
-  await addContactToList(email, name, BREVO_LEADS_LIST_ID);
+  // Add to Brevo list. Failure is reported and does not block the teaser.
+  const contact = await addContactToList(email, name, BREVO_LEADS_LIST_ID, {
+    operation: 'freeReportAddContact',
+  });
 
   // Send personalised snapshot welcome email
   const subject = `Your reputation score: ${body.health_score}/100, here is what it means`;
-  await sendBrevoEmail(email, name, subject, welcomeEmailHtml(body));
+  const snapshotEmail = await sendBrevoEmail(
+    email,
+    name,
+    subject,
+    welcomeEmailHtml(body),
+    'freeReportWelcome',
+  );
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({
+    ok: true,
+    brevo: { contact: contact.ok, email: snapshotEmail.ok },
+  });
 }
