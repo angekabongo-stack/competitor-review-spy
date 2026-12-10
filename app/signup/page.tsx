@@ -325,6 +325,12 @@ export default function SignupPage() {
           <p className="text-center text-cream-muted text-xs">
             Secure payment via Stripe · One-time charge · No subscription
           </p>
+          <p className="text-center text-cream-muted text-xs">
+            By creating an account you agree to the{' '}
+            <Link href="/terms" className="text-red-accent hover:underline">Terms of service</Link>
+            {' '}and{' '}
+            <Link href="/privacy" className="text-red-accent hover:underline">Privacy policy</Link>.
+          </p>
 
           <p className="text-center text-cream-muted text-sm">
             Already have an account?{' '}

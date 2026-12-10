@@ -160,14 +160,6 @@ export default async function DashboardPage() {
         </section>
       </div>
 
-      <footer className="border-t border-cream-border px-6 py-8 text-center">
-        <p className="text-cream-muted text-xs">
-          © {new Date().getFullYear()} Competitor Review Spy ·{' '}
-          <a href="mailto:support@competitor-review-spy.com" className="hover:text-red-accent transition-colors">
-            support@competitor-review-spy.com
-          </a>
-        </p>
-      </footer>
     </main>
   );
 }

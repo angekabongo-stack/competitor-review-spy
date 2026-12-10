@@ -19,6 +19,13 @@ function errorRedirect(request: NextRequest) {
   return NextResponse.redirect(new URL('/auth/error', request.url));
 }
 
+function successPath(url: URL): string {
+  if (url.searchParams.get('next') === '/reset-password' || url.searchParams.get('type') === 'recovery') {
+    return '/reset-password';
+  }
+  return '/dashboard';
+}
+
 /**
  * Confirms a signup and starts a session.
  * PKCE links arrive with ?code= and use exchangeCodeForSession.
@@ -37,7 +44,7 @@ export async function GET(request: NextRequest) {
     return errorRedirect(request);
   }
 
-  const response = NextResponse.redirect(new URL('/dashboard', request.url));
+  const response = NextResponse.redirect(new URL(successPath(url), request.url));
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {

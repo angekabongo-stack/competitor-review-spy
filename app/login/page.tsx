@@ -112,9 +112,14 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-cream mb-2">
-              Password
-            </label>
+            <div className="flex items-center justify-between mb-2">
+              <label className="block text-sm font-semibold text-cream">
+                Password
+              </label>
+              <Link href="/forgot-password" className="text-sm text-red-accent hover:underline">
+                Forgot password?
+              </Link>
+            </div>
             <input
               type="password"
               placeholder="Your password"

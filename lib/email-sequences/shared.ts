@@ -1,3 +1,5 @@
+import { marketingFooterHtml } from '../email-marketing';
+
 export interface SequenceEmail {
   day: number;
   subject: string;
@@ -6,21 +8,11 @@ export interface SequenceEmail {
 
 const BASE_URL = 'https://competitor-review-spy.com';
 const REPLY_URL = 'https://reviewreplyai.ca';
-const YEAR = new Date().getFullYear();
-
-const FOOTER = `
-  <div style="margin-top:40px;padding-top:20px;border-top:1px solid rgba(245,242,235,0.1)">
-    <p style="color:rgba(245,242,235,0.3);font-size:11px;margin:0">
-      © ${YEAR} Competitor Review Spy ·
-      <a href="${REPLY_URL}" style="color:#FF3232;text-decoration:none">ReviewReplyAI</a><br>
-      Unsubscribe anytime — reply "unsubscribe" to this email.
-    </p>
-  </div>`;
 
 export function wrap(content: string): string {
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:560px;margin:0 auto;padding:40px 24px;background:#080808;color:#F5F2EB">
     ${content}
-    ${FOOTER}
+    ${marketingFooterHtml()}
   </div>`;
 }
 
@@ -50,7 +42,7 @@ export function cta(text: string, url: string): string {
 export function quote(text: string, attribution?: string): string {
   return `<blockquote style="border-left:3px solid #FF3232;margin:20px 0;padding:12px 20px;background:rgba(245,242,235,0.04);border-radius:0 6px 6px 0">
     <p style="color:#F5F2EB;font-style:italic;margin:0 0 ${attribution ? '8px' : '0'}">"${text}"</p>
-    ${attribution ? `<cite style="color:rgba(245,242,235,0.4);font-size:12px;font-style:normal">— ${attribution}</cite>` : ''}
+    ${attribution ? `<cite style="color:rgba(245,242,235,0.4);font-size:12px;font-style:normal">- ${attribution}</cite>` : ''}
   </blockquote>`;
 }
 

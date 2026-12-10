@@ -84,7 +84,7 @@ export default function HomePage() {
           ))}
         </div>
         <p className="text-center mt-6 text-cream font-semibold">
-          Now you can answer all three — in one $9 report.
+          Now you can answer all three - in one $9 report.
         </p>
       </section>
 
@@ -134,7 +134,7 @@ export default function HomePage() {
             <div className="text-red-accent text-xs font-bold uppercase tracking-widest mb-2">3 unanswered ★★☆☆☆</div>
             <p className="text-cream font-semibold text-sm mb-1">Unanswered Negative Reviews</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              Every low-star review you haven&apos;t replied to — with the exact text so you can act today.
+              Every low-star review you haven&apos;t replied to - with the exact text so you can act today.
             </p>
           </div>
           {/* 5 */}
@@ -151,7 +151,7 @@ export default function HomePage() {
             </div>
             <p className="text-cream font-semibold text-sm mb-1">Priority Action Plan</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              Up to 4 numbered steps ranked by urgency — critical, high, or medium — with a timeframe for each.
+              Up to 4 numbered steps ranked by urgency - critical, high, or medium - with a timeframe for each.
             </p>
           </div>
           {/* 8 */}
@@ -159,7 +159,7 @@ export default function HomePage() {
             <div className="text-xs text-green-positive font-semibold uppercase tracking-widest mb-2">Next step</div>
             <p className="text-cream font-semibold text-sm mb-1">Gap Analysis + AI Reply CTA</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              Where each gap costs you visibility and revenue — plus a direct link to automate replies with ReviewReplyAI.
+              Where each gap costs you visibility and revenue - plus a direct link to automate replies with ReviewReplyAI.
             </p>
           </div>
         </div>
@@ -204,7 +204,7 @@ export default function HomePage() {
           href="/analyze"
           className="inline-flex items-center gap-3 bg-red-accent hover:bg-red-hover text-white font-heading text-2xl tracking-widest px-10 py-5 rounded-lg transition-all duration-150 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,50,50,0.4)]"
         >
-          Get my report — $9
+          Get my report - $9
         </Link>
       </section>
 
@@ -217,32 +217,18 @@ export default function HomePage() {
             target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-2 bg-bg border border-cream-border hover:border-red-accent/40 rounded-lg px-4 py-2.5 text-cream-muted hover:text-cream text-sm transition-colors"
           >
-            <span>💬</span> ReviewReply AI — Respond to reviews in 5 seconds
+            <span>💬</span> ReviewReply AI: respond to reviews in 5 seconds
           </a>
           <a
             href="https://review-request-generator.vercel.app"
             target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-2 bg-bg border border-cream-border hover:border-red-accent/40 rounded-lg px-4 py-2.5 text-cream-muted hover:text-cream text-sm transition-colors"
           >
-            <span>⭐</span> Review Request Generator — Get more reviews
+            <span>⭐</span> Review Request Generator - Get more reviews
           </a>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="border-t border-cream-border px-6 py-8 text-center">
-        <p className="text-cream-muted text-xs">
-          © {new Date().getFullYear()} Competitor Review Spy · Powered by{' '}
-          <a
-            href="https://reviewreplyai.ca"
-            className="hover:text-red-accent transition-colors"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            ReviewReplyAI
-          </a>
-        </p>
-      </footer>
     </main>
   );
 }

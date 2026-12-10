@@ -1,3 +1,5 @@
+import { marketingSendFields, personalizeMarketingHtml } from './email-marketing';
+
 const BREVO_FROM_EMAIL = 'hello@competitor-review-spy.com';
 const BREVO_FROM_NAME = 'Competitor Review Spy';
 const BREVO_TIMEOUT_MS = 8_000;
@@ -70,17 +72,23 @@ export async function sendBrevoEmail(
   subject: string,
   htmlContent: string,
   operation?: string,
+  options?: { marketing?: boolean },
 ): Promise<BrevoResult> {
   const name = operationName(operation, 'sendEmail');
   try {
     const displayName = toName.trim() || to.split('@')[0] || to;
+    const marketing = options?.marketing !== false;
+    const html = marketing ? personalizeMarketingHtml(htmlContent, to) : htmlContent;
+    const extra = marketing ? marketingSendFields(to) : {};
     return await brevoRequest(name, '/smtp/email', {
       method: 'POST',
       body: JSON.stringify({
         sender: { name: BREVO_FROM_NAME, email: BREVO_FROM_EMAIL },
         to: [{ email: to, name: displayName }],
         subject,
-        htmlContent,
+        htmlContent: html,
+        ...(extra.reply_to ? { replyTo: { email: extra.reply_to } } : {}),
+        ...(extra.headers ? { headers: extra.headers } : {}),
       }),
     });
   } catch (err) {
@@ -96,6 +104,7 @@ export async function sendWelcomeEmail(to: string, name?: string): Promise<Brevo
     'Welcome to Competitor Review Spy - your report is on its way',
     welcomeEmailHtml(displayName),
     'purchaseWelcomeEmail',
+    { marketing: false },
   );
 }
 
