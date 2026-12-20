@@ -134,8 +134,8 @@ export default function PrivacyPage() {
           <Link href="/terms" className="text-red-accent hover:underline">
             Terms of service
           </Link>
-          . In short: the report is a $9 one-time digital product, we refund it if we do not
-          deliver it, and disputes are governed by Ontario law.
+          . In short: the report is a $9 one-time digital product, refund only if the report fails
+          or has an error, and disputes are governed by Ontario law.
         </p>
       </LegalSection>
 

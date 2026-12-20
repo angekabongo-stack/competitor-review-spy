@@ -10,7 +10,7 @@ export default function LeadCaptureForm() {
     if (!email || status === 'loading') return;
     setStatus('loading');
 
-    // Fire welcome email in background — non-blocking
+    // Fire welcome email in background, non-blocking
     fetch('/api/newsletter/subscribe', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

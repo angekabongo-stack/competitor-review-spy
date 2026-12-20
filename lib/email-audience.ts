@@ -98,7 +98,7 @@ export async function enrollBuyerDrip(email: string): Promise<void> {
   try {
     const supabase = getServiceSupabase();
     const normalized = email.trim().toLowerCase();
-    const firstEmailAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+    const firstEmailAt = new Date(Date.now() + 48 * 60 * 60 * 1000).toISOString();
     const { error } = await supabase.from('email_sequences').upsert(
       { email: normalized, list_type: 'buyers', next_send_at: firstEmailAt },
       { onConflict: 'email,list_type' },

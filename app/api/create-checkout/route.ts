@@ -63,6 +63,7 @@ export async function POST(req: NextRequest) {
     // If analyses.user_id does not exist yet, retry without it so checkout still starts.
     const user_id = await signedInUserId();
     const supabase = getServiceSupabase();
+    const reviewreply_opt_in = body.reviewreply_opt_in === true;
     const row = {
       email,
       industry,
@@ -74,24 +75,18 @@ export async function POST(req: NextRequest) {
     let record: { id: string } | null = null;
     let dbError: { message: string } | null = null;
 
-    if (user_id) {
-      const first = await supabase
-        .from('analyses')
-        .insert({ ...row, user_id })
-        .select('id')
-        .single();
-      record = first.data;
-      dbError = first.error;
-      if (dbError || !record) {
-        console.warn('analyses insert with user_id failed, retrying without it:', dbError?.message);
-        const retry = await supabase.from('analyses').insert(row).select('id').single();
-        record = retry.data;
-        dbError = retry.error;
-      }
-    } else {
-      const first = await supabase.from('analyses').insert(row).select('id').single();
-      record = first.data;
-      dbError = first.error;
+    const insertAttempts = [
+      user_id ? { ...row, user_id, reviewreply_opt_in } : { ...row, reviewreply_opt_in },
+      user_id ? { ...row, user_id } : row,
+      row,
+    ];
+
+    for (const attempt of insertAttempts) {
+      const result = await supabase.from('analyses').insert(attempt).select('id').single();
+      record = result.data;
+      dbError = result.error;
+      if (record && !dbError) break;
+      console.warn('analyses insert retry:', dbError?.message);
     }
 
     if (dbError || !record) {
@@ -118,7 +113,10 @@ export async function POST(req: NextRequest) {
           quantity: 1,
         },
       ],
-      metadata: { analysis_id: record.id },
+      metadata: {
+        analysis_id: record.id,
+        reviewreply_opt_in: reviewreply_opt_in ? 'true' : 'false',
+      },
       customer_email: email,
       success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${baseUrl}/analyze`,

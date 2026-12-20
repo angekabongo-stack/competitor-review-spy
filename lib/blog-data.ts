@@ -15,7 +15,7 @@ export const BLOG_POSTS: BlogPost[] = [
     slug: 'how-to-see-competitor-google-reviews',
     title: "How to See Your Competitor's Google Reviews (The Easy Way)",
     excerpt:
-      "Most small business owners have no idea how their Google reviews stack up against the competition. Here's exactly how to find out — and what to do with that data.",
+      "Most small business owners have no idea how their Google reviews stack up against the competition. Here's exactly how to find out, and what to do with that data.",
     category: 'Competitor Analysis',
     readTime: 5,
     publishedAt: '2026-05-01',
@@ -24,25 +24,25 @@ export const BLOG_POSTS: BlogPost[] = [
       "Learn how to check competitor Google reviews, what metrics to compare, and how to use that data to grow your business. Free guide + $9 tool.",
     content: `## Why Competitor Google Reviews Actually Matter
 
-When a potential customer searches for your type of business, Google shows them a list — ranked partly by review count, rating, and engagement. If your competitor has 200 reviews and you have 40, they're winning clicks you never even knew you were losing.
+When a potential customer searches for your type of business, Google shows them a list, ranked partly by review count, rating, and engagement. If your competitor has 200 reviews and you have 40, they're winning clicks you never even knew you were losing.
 
 Understanding your competitor review analysis isn't vanity. It's competitive intelligence.
 
-Here's the uncomfortable truth: 88% of consumers trust online reviews as much as personal recommendations. And the business with the most credible review profile — not necessarily the best product — often wins the customer.
+Here's the uncomfortable truth: 88% of consumers trust online reviews as much as personal recommendations. And the business with the most credible review profile, not necessarily the best product, often wins the customer.
 
 ## What Metrics Actually Tell the Full Story
 
 When you **compare Google reviews** between your business and competitors, raw star rating is only one piece. The metrics that actually drive customer decisions:
 
-**Total review count** — volume signals longevity and trustworthiness. A business with 400 reviews reads as established. One with 12 reads as new or invisible.
+**Total review count**, volume signals longevity and trustworthiness. A business with 400 reviews reads as established. One with 12 reads as new or invisible.
 
-**Average rating** — but only compared to your category average. A 4.2 for a plumber is excellent. A 4.2 for a fine dining restaurant is worrying.
+**Average rating**, but only compared to your category average. A 4.2 for a plumber is excellent. A 4.2 for a fine dining restaurant is worrying.
 
-**Response rate** — this is the most overlooked metric. Google has confirmed that responding to reviews improves your local search ranking. A business that responds to 80% of reviews signals to Google (and customers) that it's active and customer-focused.
+**Response rate**, this is the most overlooked metric. Google has confirmed that responding to reviews improves your local search ranking. A business that responds to 80% of reviews signals to Google (and customers) that it's active and customer-focused.
 
-**Review velocity (reviews per month)** — a business getting 20 reviews a month is growing its social proof much faster than one getting 2. This gap compounds over time.
+**Review velocity (reviews per month)**, a business getting 20 reviews a month is growing its social proof much faster than one getting 2. This gap compounds over time.
 
-**5-star rate** — what percentage of reviews are top-rated? A business with 150 reviews but only 50% 5-star is very different from one with 150 reviews and 80% 5-star.
+**5-star rate**, what percentage of reviews are top-rated? A business with 150 reviews but only 50% 5-star is very different from one with 150 reviews and 80% 5-star.
 
 ## How to Manually Check Competitor Reviews
 
@@ -70,29 +70,29 @@ The right comparison isn't just star rating. It's a **google review benchmark** 
 - What percentage of my reviews are 5-star vs. mixed?
 - Is there a competitor outpacing me in any specific area?
 
-If you answer these questions honestly, you'll know exactly where your review strategy has gaps — and where you're already winning.
+If you answer these questions honestly, you'll know exactly where your review strategy has gaps, and where you're already winning.
 
 ## The Fastest Way to Get a Full Comparison
 
-Manually pulling this data for 2–3 competitors is tedious. A **small business review comparison** tool eliminates the manual work.
+Manually pulling this data for up to 3 competitors is tedious. A **small business review comparison** tool eliminates the manual work.
 
 **Competitor Review Spy** pulls live data from Google for your business and up to 3 competitors. In seconds you get:
 
 - Side-by-side comparison table of all 5 key metrics
 - Gap analysis showing exactly where you're behind (or ahead)
-- Actionable insights for each gap — not just data, but what to do about it
+- Actionable insights for each gap, not just data, but what to do about it
 
-It's a one-time $9 report. No subscription. The data is pulled live at the time of your purchase — so it reflects your real competitive position right now.
+It's a one-time $9 report. No subscription. The data is pulled live at the time of your purchase, so it reflects your real competitive position right now.
 
 ## What to Do With the Data
 
 Once you **check competitor Google reviews** properly, you'll typically find one of three situations:
 
-**Situation 1: You're behind on volume.** The fix is a systematic review request process — ask every happy customer immediately after their positive experience. Text messages convert at 3–5x the rate of email.
+**Situation 1: You're behind on volume.** The fix is a systematic review request process: ask every happy customer immediately after their positive experience, with a direct link.
 
 **Situation 2: Your response rate is low.** The fix is responding to every review within 24 hours. Start with the most recent ones and work backward. If this feels overwhelming, tools like [ReviewReply AI](https://reviewreplyai.ca) can automate the process.
 
-**Situation 3: Your competitor has a specific weakness.** If their 1-star reviews all mention wait times or poor communication, and yours don't — that's a marketing opportunity. Highlight what you do differently.
+**Situation 3: Your competitor has a specific weakness.** If their 1-star reviews all mention wait times or poor communication, and yours don't, that's a marketing opportunity. Highlight what you do differently.
 
 The data is only valuable if you act on it. Start with whichever gap is biggest and fix that first.
 
@@ -115,17 +115,17 @@ The data is only valuable if you act on it. Start with whichever gap is biggest 
 
 When a **competitor has more Google reviews** than you, most business owners assume it's because the competitor has been around longer or has more customers. Sometimes that's true. But often, it comes down to one thing: they have a system.
 
-Review velocity — the rate at which a business accumulates new reviews — is arguably more important than total review count for businesses less than 5 years old. Google's local search algorithm rewards recency. A business that got 50 reviews two years ago and none since signals stagnation. A business getting 10 new reviews per month signals growth and customer activity.
+Review velocity, the rate at which a business accumulates new reviews, is arguably more important than total review count for businesses less than 5 years old. Google's local search algorithm rewards recency. A business that got 50 reviews two years ago and none since signals stagnation. A business getting 10 new reviews per month signals growth and customer activity.
 
 ## Why Some Businesses Get Reviews on Autopilot
 
 The businesses consistently outpacing their competitors on Google reviews typically do three things differently:
 
-**They ask at the exact right moment.** The optimal time to ask for a review is immediately after a positive customer experience — before the customer leaves, or within 2 hours via text message. Most businesses either don't ask at all, or ask too late (like in a week-later email).
+**They ask at the exact right moment.** The optimal time to ask for a review is immediately after a positive customer experience, before the customer leaves, or within 2 hours via text message. Most businesses either don't ask at all, or ask too late (like in a week-later email).
 
 **They make it frictionless.** The average customer won't hunt for your Google listing. They need a direct link. Businesses with high **review velocity** have that link everywhere: in text messages, on receipts, on QR codes at the counter, in email signatures.
 
-**They treat it as a process, not an occasional ask.** Review acquisition isn't something that happens when you remember — it's something that happens after every transaction, automatically.
+**They treat it as a process, not an occasional ask.** Review acquisition isn't something that happens when you remember, it's something that happens after every transaction, automatically.
 
 ## The Snowball Effect of Review Volume
 
@@ -133,7 +133,7 @@ Here's why the gap between you and a competitor with more reviews compounds over
 
 When a new customer searches for your type of business, Google ranks results partly by review engagement. More reviews = better ranking = more visibility = more customers = more reviews.
 
-The business that started the snowball rolling earlier gets a structural advantage that's hard to close unless you move faster. If your competitor is getting 15 reviews a month and you're getting 3, they'll be 144 reviews ahead of you by year end — even if you both started at zero today.
+The business that started the snowball rolling earlier gets a structural advantage that's hard to close unless you move faster. If your competitor is getting 15 reviews a month and you're getting 3, they'll be 144 reviews ahead of you by year end, even if you both started at zero today.
 
 Understanding exactly how far behind you are on **review velocity** is the first step to fixing it.
 
@@ -141,7 +141,7 @@ Understanding exactly how far behind you are on **review velocity** is the first
 
 **Sending email-only requests.** Email open rates for review requests hover around 20–30%. SMS open rates are over 90%. If you're only requesting reviews via email, you're leaving 70% of potential reviewers unreached.
 
-**Asking all customers equally.** Not all customers are equally happy. Asking a neutral or mildly dissatisfied customer for a review is an invitation for a 3-star. Target your review asks at customers who just gave positive signals — verbal compliments, repeat purchases, referrals.
+**Asking all customers equally.** Not all customers are equally happy. Asking a neutral or mildly dissatisfied customer for a review is an invitation for a 3-star. Target your review asks at customers who just gave positive signals, verbal compliments, repeat purchases, referrals.
 
 **Making it complicated.** Saying "please leave us a Google review" without a direct link converts poorly. A shortened link like "g.page/yourbusiness" removes all friction. Better yet, include the direct review form URL.
 
@@ -155,7 +155,7 @@ Google has officially stated that responding to reviews is a factor in local sea
 
 If your competitor responds to every review and you respond to none, they're getting a sustained ranking advantage every single month.
 
-Closing the response rate gap is often faster than closing the volume gap — you don't need new customers to do it, just a process for responding to reviews you already have.
+Closing the response rate gap is often faster than closing the volume gap, you don't need new customers to do it, just a process for responding to reviews you already have.
 
 ## A Practical 30-Day Fix
 
@@ -165,30 +165,30 @@ Closing the response rate gap is often faster than closing the volume gap — yo
 
 **Week 3:** Implement the request as a standard end-of-transaction step. Train staff to send it within 2 hours of a positive interaction.
 
-**Week 4:** Start responding to every review you have — start with the most recent. Use a consistent, professional tone. Aim for 100% response rate going forward.
+**Week 4:** Start responding to every review you have, start with the most recent. Use a consistent, professional tone. Aim for 100% response rate going forward.
 
 **Month 2 and beyond:** Track your review velocity monthly. If you're not growing by at least 5 reviews/month, the system needs adjustment.
 
 ## Know Your Starting Point
 
-Before you fix the gap, you need to know exactly how large it is. Running a **small business review comparison** against your top 1–3 competitors shows you:
+Before you fix the gap, you need to know exactly how large it is. Running a **small business review comparison** against up to 3 competitors shows you:
 
 - Exactly how many reviews behind you are
 - What their monthly velocity is vs. yours
 - How your star rating and 5-star share compare
 - Where you're winning (use that as a template)
 
-[Competitor Review Spy](/analyze) pulls this data live for $9 — one report that gives you a complete picture of your competitive position and a clear priority list for what to fix first.
+[Competitor Review Spy](/analyze) pulls this data live for $9, one report that gives you a complete picture of your competitive position and a clear priority list for what to fix first.
 
 ---
 
-*See exactly how far ahead your competitor is — and map a plan to close the gap. [Get your report →](/analyze)*`,
+*See exactly how far ahead your competitor is, and map a plan to close the gap. [Get your report →](/analyze)*`,
   },
   {
     slug: 'google-review-response-rate-importance',
     title: "Google Review Response Rate: Why It's Your Most Important Metric",
     excerpt:
-      "Most businesses obsess over their star rating. The metric that actually moves your Google ranking — and that almost no one tracks — is response rate.",
+      "Most businesses obsess over their star rating. The metric that actually moves your Google ranking, and that almost no one tracks, is response rate.",
     category: 'Review Strategy',
     readTime: 5,
     publishedAt: '2026-05-08',
@@ -199,13 +199,13 @@ Before you fix the gap, you need to know exactly how large it is. Running a **sm
 
 Ask a business owner what their Google rating is, and most can answer immediately. Ask them what their **google review response rate** is, and most will go quiet.
 
-Response rate — the percentage of your reviews that have received an owner response — is arguably the most underleveraged metric in local search optimization. And the businesses that understand this are quietly outranking competitors who don't.
+Response rate, the percentage of your reviews that have received an owner response, is arguably the most underleveraged metric in local search optimization. And the businesses that understand this are quietly outranking competitors who don't.
 
 ## What Google Actually Says About Responding to Reviews
 
 Google's own support documentation states: *"Respond to reviews that users leave about your business. When you reply to reviews, it shows that you value your customers and their feedback."*
 
-More pointedly, Google has confirmed that high-quality, positive reviews improve your business's visibility in search results. And "high-quality" in Google's assessment includes how the business engages with reviews — not just how many it receives.
+More pointedly, Google has confirmed that high-quality, positive reviews improve your business's visibility in search results. And "high-quality" in Google's assessment includes how the business engages with reviews, not just how many it receives.
 
 In practice, businesses with consistent response activity tend to rank better in the Google local pack (the map results at the top of local searches) than businesses with similar review counts but zero responses.
 
@@ -217,7 +217,7 @@ Three mechanisms explain why response rate affects ranking:
 
 **Increases review engagement.** When customers see that owners respond thoughtfully, they're more likely to leave reviews themselves (and to leave positive ones). Response rate and review velocity are correlated.
 
-**Reduces churn from negative reviews.** A well-handled negative review response can convert a detractor into a neutral or even loyal customer. It also signals to prospective customers that problems get resolved — which matters enormously in service businesses.
+**Reduces churn from negative reviews.** A well-handled negative review response can convert a detractor into a neutral or even loyal customer. It also signals to prospective customers that problems get resolved, which matters enormously in service businesses.
 
 ## Industry Benchmarks by Business Type
 
@@ -233,7 +233,7 @@ Understanding what a "good" response rate looks like for your industry gives you
 
 **Retail:** More variable. 40–65% is typical among businesses with strong local rankings.
 
-**Professional Services (law, accounting):** Often 20–40% — a major opportunity since most firms don't respond at all.
+**Professional Services (law, accounting):** Often 20–40%, a major opportunity since most firms don't respond at all.
 
 If you don't know your response rate, you're almost certainly below the benchmark for your industry.
 
@@ -243,7 +243,7 @@ It's straightforward: count the total number of reviews you have, then count how
 
 Example: 85 total reviews, 34 with responses = 40% response rate.
 
-The challenge is that Google doesn't display this number to you directly. You have to calculate it manually by scrolling through your reviews — or use a tool that calculates it from a sample of your recent reviews.
+The challenge is that Google doesn't display this number to you directly. You have to calculate it manually by scrolling through your reviews, or use a tool that calculates it from a sample of your recent reviews.
 
 ## The Fast Track to 80%+ Response Rate
 
@@ -253,9 +253,9 @@ The challenge is that Google doesn't display this number to you directly. You ha
 
 **Set a daily 10-minute review block.** Most businesses receive 2–5 new reviews per week. A 10-minute daily check is enough to stay at 100% going forward.
 
-**For the backlog:** Work backward chronologically. Don't try to respond to 200 reviews in one sitting — do 10 per day until you're caught up.
+**For the backlog:** Work backward chronologically. Don't try to respond to 200 reviews in one sitting, do 10 per day until you're caught up.
 
-**Automate going forward.** Tools like [ReviewReply AI](https://reviewreplyai.ca) connect to your Google Business Profile and automatically generate professional, brand-appropriate responses to new reviews within minutes. For businesses with high review volume or multiple locations, automation is the only sustainable path to 80%+ response rate.
+**Get help going forward.** Tools like [ReviewReply AI](https://reviewreplyai.ca) can draft review replies. Competitor Review Spy itself compares ratings, review counts, monthly pace, and 5-star share. It does not reply to reviews for you.
 
 ## Responding to Negative Reviews
 
@@ -281,7 +281,7 @@ If you're at 40% and your nearest competitor is at 80%, they're getting a sustai
     slug: 'google-review-audit-small-business',
     title: 'How to Do a Google Review Audit for Your Small Business',
     excerpt:
-      'A Google review audit gives you a clear picture of your online reputation — and your competitive position. Here is the exact framework to run one in under an hour.',
+      'A Google review audit gives you a clear picture of your online reputation, and your competitive position. Here is the exact framework to run one in under an hour.',
     category: 'Reputation Management',
     readTime: 6,
     publishedAt: '2026-05-10',
@@ -290,9 +290,9 @@ If you're at 40% and your nearest competitor is at 80%, they're getting a sustai
       'Step-by-step Google review audit for small business owners. Measure your rating, response rate, review velocity, and competitive position. Free framework inside.',
     content: `## What Is a Google Review Audit?
 
-A **google review audit** is a structured analysis of your business's review profile — and how it compares to your competitive landscape. Unlike a quick glance at your star rating, an audit gives you a complete picture: where you stand, where you're vulnerable, and where you have an advantage.
+A **google review audit** is a structured analysis of your business's review profile, and how it compares to your competitive landscape. Unlike a quick glance at your star rating, an audit gives you a complete picture: where you stand, where you're vulnerable, and where you have an advantage.
 
-Most small business owners run zero audits. The ones who do — even just once a quarter — consistently outpace competitors because they know which levers to pull.
+Most small business owners run zero audits. The ones who do, even just once a quarter, consistently outpace competitors because they know which levers to pull.
 
 This guide walks you through the exact framework. Set aside 45 minutes and a spreadsheet.
 
@@ -300,11 +300,11 @@ This guide walks you through the exact framework. Set aside 45 minutes and a spr
 
 Start by documenting your current state. Open your Google Business Profile (business.google.com) and record:
 
-- **Total review count** — how many reviews you have in total
-- **Average star rating** — your overall score
-- **Number of reviews with owner responses** — count manually or estimate from a scroll through
-- **Your oldest review date** — this helps estimate your overall velocity
-- **Your most recent review date** — how recently you got one
+- **Total review count**, how many reviews you have in total
+- **Average star rating**, your overall score
+- **Number of reviews with owner responses**, count manually or estimate from a scroll through
+- **Your oldest review date**, this helps estimate your overall velocity
+- **Your most recent review date**, how recently you got one
 
 Calculate your response rate: (reviews with responses ÷ total reviews) × 100.
 
@@ -312,15 +312,15 @@ Calculate your approximate monthly velocity: total reviews ÷ months since your 
 
 ## Step 2: Audit the Content of Your Reviews
 
-Don't just look at the numbers — read the words.
+Don't just look at the numbers, read the words.
 
 **Pull your 1-star and 2-star reviews.** What themes emerge? Common complaints tend to fall into 3–5 recurring categories. These are product or service gaps that reviews are revealing to you for free.
 
-**Pull your 4-star and 5-star reviews.** What do customers praise most? These are your strengths — and also your best keywords for your marketing copy.
+**Pull your 4-star and 5-star reviews.** What do customers praise most? These are your strengths, and also your best keywords for your marketing copy.
 
 **Check for unanswered reviews.** Especially negative ones. These represent both a reputation risk and a ranking opportunity (responding now still helps, even if the review is old).
 
-**Look for suspicious reviews.** Fake reviews — both positive spam and negative attacks from competitors — are more common than most business owners realize. Note any that look suspicious for potential removal requests.
+**Look for suspicious reviews.** Fake reviews, both positive spam and negative attacks from competitors, are more common than most business owners realize. Note any that look suspicious for potential removal requests.
 
 ## Step 3: Analyze Your Review Velocity Trend
 
@@ -331,15 +331,15 @@ Count your reviews from:
 - Last 90 days
 - Last 12 months
 
-If your velocity is accelerating (more in the last 30 days than average), something is working. If it's decelerating, something changed — a staff departure, a process broken, a platform policy shift.
+If your velocity is accelerating (more in the last 30 days than average), something is working. If it's decelerating, something changed, a staff departure, a process broken, a platform policy shift.
 
 Businesses that track velocity quarterly catch downturns early and can course-correct before a competitor opens a significant gap.
 
 ## Step 4: Map Your Competitive Position
 
-Your own metrics only make sense in context. A 4.3 rating sounds good — until you discover your top competitor has a 4.8 with twice the reviews and responds to every one.
+Your own metrics only make sense in context. A 4.3 rating sounds good, until you discover your top competitor has a 4.8 with twice the reviews and responds to every one.
 
-For each of your top 2–3 competitors, record:
+For each of up to 3 competitors, record:
 - Total review count
 - Average star rating
 - Approximate response rate (estimate from browsing their profile)
@@ -354,13 +354,13 @@ This is exactly what a **small business review comparison** tool does, but faste
 
 After comparing your metrics to competitors, rank your gaps by impact:
 
-**Gap 1: Review volume** — if a competitor has significantly more reviews, you're losing ranking position. Priority fix: systematic review request process.
+**Gap 1: Review volume**, if a competitor has significantly more reviews, you're losing ranking position. Priority fix: systematic review request process.
 
-**Gap 2: Response rate** — if you're not responding and they are, they're getting a sustained ranking advantage. Priority fix: respond to all recent reviews today, then implement a daily response routine.
+**Gap 2: Response rate**, if you're not responding and they are, they're getting a sustained ranking advantage. Priority fix: respond to all recent reviews today, then implement a daily response routine.
 
-**Gap 3: Rating** — if your rating is meaningfully lower (0.3+ stars), investigate whether it's a product/service issue or a review mix issue (not requesting from happy customers).
+**Gap 3: Rating**, if your rating is meaningfully lower (0.3+ stars), investigate whether it's a product/service issue or a review mix issue (not requesting from happy customers).
 
-**Gap 4: Velocity** — if they're growing faster than you per month, the gap will widen even if you start at the same point. Priority fix: review acquisition process overhaul.
+**Gap 4: Velocity**, if they're growing faster than you per month, the gap will widen even if you start at the same point. Priority fix: review acquisition process overhaul.
 
 Work on your largest gap first. Trying to fix everything simultaneously leads to fixing nothing.
 
@@ -377,19 +377,19 @@ Example: "Gap: response rate at 15% vs. competitor's 70%. Action: respond to all
 
 ## How Often to Run This Audit
 
-**Quarterly** is the right cadence for most small businesses. Markets shift, new competitors open, your velocity changes — a quarterly audit catches these changes early.
+**Quarterly** is the right cadence for most small businesses. Markets shift, new competitors open, your velocity changes, a quarterly audit catches these changes early.
 
 Set a recurring calendar reminder: "Q1 review audit," "Q2 review audit," etc. Use the same spreadsheet each time so you can track trends quarter over quarter.
 
 ---
 
-*Skip the manual work on the competitor comparison step. [Competitor Review Spy](/analyze) builds your competitive review comparison automatically for $9 — live Google data, side-by-side metrics, gap analysis included.*`,
+*Skip the manual work on the competitor comparison step. [Competitor Review Spy](/analyze) builds your competitive review comparison automatically for $9, live Google data, side-by-side metrics, gap analysis included.*`,
   },
   {
     slug: 'restaurant-google-review-benchmarks',
     title: 'Restaurant Review Benchmarks: How Does Your Google Rating Compare?',
     excerpt:
-      "Is a 4.2-star rating good for a restaurant? It depends on your city, cuisine, and price point. Here are the actual benchmarks — and how to use them.",
+      "Is a 4.2-star rating good for a restaurant? It depends on your city, cuisine, and price point. Here are the actual benchmarks, and how to use them.",
     category: 'Industry Benchmarks',
     readTime: 5,
     publishedAt: '2026-05-12',
@@ -398,7 +398,7 @@ Set a recurring calendar reminder: "Q1 review audit," "Q2 review audit," etc. Us
       'See average Google ratings, response rates, and review counts for restaurants by cuisine type and city tier. Are your restaurant reviews above or below benchmark?',
     content: `## The Restaurant Review Landscape in 2026
 
-Restaurants operate in the most competitive Google review environment of any business category. A potential diner searches "Italian restaurants near me" and sees 8 options with ratings ranging from 3.8 to 4.7 — all within a similar price range. The one they choose is almost always one of the top three by rating, assuming reasonable review count.
+Restaurants operate in the most competitive Google review environment of any business category. A potential diner searches "Italian restaurants near me" and sees 8 options with ratings ranging from 3.8 to 4.7, all within a similar price range. The one they choose is almost always one of the top three by rating, assuming reasonable review count.
 
 Understanding **restaurant google review benchmarks** is essential for any restaurant owner who wants Google to work as a marketing channel rather than a liability.
 
@@ -452,7 +452,7 @@ The gap between the average and top-performing restaurant on response rate is th
 
 **Coffee shops:** 15–40 per month at strong locations.
 
-If you're significantly below these numbers, you're not asking for reviews systematically — and your competitors may be.
+If you're significantly below these numbers, you're not asking for reviews systematically, and your competitors may be.
 
 ## The 5-Star Rate Benchmark
 
@@ -461,7 +461,7 @@ In the restaurant category, top performers typically achieve:
 - 15–20% 4-star rate
 - The remaining 10–15% spread across 1–3 star
 
-If your 5-star rate is below 55%, it's worth analyzing what the 4-star reviews have in common — often it's a specific, fixable issue like wait times, noise level, or staff consistency.
+If your 5-star rate is below 55%, it's worth analyzing what the 4-star reviews have in common, often it's a specific, fixable issue like wait times, noise level, or staff consistency.
 
 ## How to Use These Benchmarks
 
@@ -469,11 +469,11 @@ Step 1: Find where you stand relative to your category and city tier.
 
 Step 2: Identify your single largest gap. Is it rating? Volume? Response rate? Velocity?
 
-Step 3: Compare to your 2–3 nearest competitors. Are they above or below benchmark? If below, you have room to differentiate. If above, you need to close the gap.
+Step 3: Compare to up to 3 nearest competitors. Are they above or below benchmark? If below, you have room to differentiate. If above, you need to close the gap.
 
 Step 4: Prioritize the gap with the highest impact. For most restaurants, that's response rate first (quick win, direct ranking impact) followed by review velocity (systematic ask process).
 
-The fastest way to do Step 3 is with a comparison tool that pulls live Google data for all businesses simultaneously. [Competitor Review Spy](/analyze) does exactly this for $9 — you enter your restaurant's Google URL and up to 3 competitor URLs, and get a full side-by-side breakdown instantly.
+The fastest way to do Step 3 is with a comparison tool that pulls live Google data for all businesses simultaneously. [Competitor Review Spy](/analyze) does exactly this for $9. You enter your restaurant's Google URL and up to 3 competitor URLs, and get a full side-by-side breakdown.
 
 ---
 

@@ -1,169 +1,144 @@
-import { wrap, h1, h2, p, stat, cta, twoCol, BASE_URL, REPLY_URL } from './shared';
+import { wrap, h1, h2, p, cta, BASE_URL } from './shared';
 
 export interface PoolEmail {
   subject: string;
   html: string;
+  preview: string;
 }
 
-// Order: story, nurture, sales - repeating. 9 total.
-// Rotation index: 0=story1, 1=nurture1, 2=sales1, 3=story2, 4=nurture2, 5=sales2, 6=story3, 7=nurture3, 8=sales3
+export const FACEBOOK_WELCOME: PoolEmail = {
+  subject: 'Your breakdown: what the top local businesses do differently',
+  preview: 'The 3 moves that close a review gap, as promised.',
+  html: wrap(`
+    ${h1('Your breakdown')}
+    ${p('Hi {{first_name}},')}
+    ${p("Thanks for asking for the breakdown. I'm Angel, and I built Competitor Review Spy because it's surprisingly hard to see how your Google reviews compare with the business that shows up above you. Most of us just have a feeling.")}
+    ${p("Here's what tends to set the business at the top apart. None of it is a secret. The hard part is doing all three, every month.")}
+    ${h2('1. They get reviews steadily.')}
+    ${p('Not 30 in one month and then nothing for a year. A few every month, so their newest review is always recent.')}
+    ${h2('2. They reply, especially to the tough ones.')}
+    ${p("A calm reply under a 1-star review tells the next reader there's a real person who cares.")}
+    ${h2('3. They ask at the right moment.')}
+    ${p('Right after a good experience, with a direct link, in one short sentence. Something like: "Thanks so much for coming in today. If you have a minute, a quick Google review really helps a small business like mine. Here\'s the link."')}
+    ${p('The step most people skip is knowing where they stand first: their star rating, how many reviews they have, and how many new ones come in each month.')}
+    ${p('You can check your own numbers right now, for free. No card, no signup. It takes about 10 seconds.')}
+    ${cta('Check my numbers free', BASE_URL + '/free-report')}
+    ${p("Over the next two weeks I'll send you a few short, practical emails. If you'd rather talk something through, just hit reply. It comes straight to me.")}
+    ${p('Angel<br>Founder, Competitor Review Spy')}
+  `, 'The 3 moves that close a review gap, as promised.'),
+};
 
-const STORY: PoolEmail[] = [
-  {
-    subject: "An example: ads down, replies up",
-    html: wrap(`
-      ${h1("An illustrative example, not a customer.")}
-      ${p("Picture a clothing shop spending about $800 a month on ads while a nearby shop keeps winning the same customers.")}
-      ${p("In this sketch, a comparison shows both businesses almost never reply to Google reviews. The figures below are the example, not a measured result from a real shop.")}
-      ${twoCol(
-        { label: "Nearby shop, replies", value: "Rare", color: "#FF3232" },
-        { label: "This shop, replies", value: "Rare", color: "#FF3232" }
-      )}
-      ${p("The point of the example: if nobody in a category replies, the first business to answer reviews consistently can look more active. Your market may not look like this.")}
-      ${p("The first step is seeing your own numbers. One $9 report. No subscription.")}
-      ${cta("Get your $9 spy report", BASE_URL + "/analyze")}
-    `),
-  },
-  {
-    subject: "An example: fine can still hide a gap",
-    html: wrap(`
-      ${h1("An illustrative example, not a customer.")}
-      ${p("Picture a restaurant that feels fine. The rating is respectable, reviews come in, and traffic is steady. Fine is a risky place to stop looking.")}
-      ${p("In this sketch, a report on the restaurant two doors down shows a similar star rating and a much higher rate of owner replies. The example does not claim a wait-time result or a ranking change.")}
-      ${p("The point is the question the report is for: are you ahead, or does the other listing answer customers when you do not?")}
-      ${cta("Get your $9 spy report", BASE_URL + "/analyze")}
-    `),
-  },
-  {
-    subject: "An example: a category where nobody replies",
-    html: wrap(`
-      ${h1("An illustrative example, not a customer.")}
-      ${p("Picture a local service company with fewer reviews than the biggest competitor in town. In this sketch, both listings rarely get an owner reply.")}
-      ${p("If that pattern is real in a category, answering the reviews you already have is a visible difference. This email does not claim a lead count, a rank, or a city.")}
-      ${p("A $9 report shows whether that gap exists for your business. It is one charge, not a subscription.")}
-      ${cta("See your own numbers. $9", BASE_URL + "/analyze")}
-    `),
-  },
-];
-
-const NURTURE: PoolEmail[] = [
-  {
-    subject: "The metric your competitors hope you never track.",
-    html: wrap(`
-      ${h1("The metric that changes everything.")}
-      ${p("Most business owners obsess over star ratings. 'If I could just get to 4.5...'")}
-      ${p("The star rating isn't what's moving Google Maps rankings in 2026.")}
-      ${h2("It's response rate.")}
-      ${p("There's a threshold - 90% - where something measurable happens:")}
-      ${stat("+23%", "More Google Maps profile views")}
-      ${stat("+18%", "More direction requests")}
-      ${stat("3x", "More likely to turn a negative review into a positive outcome")}
-      ${p("The average local business sits at 41%.")}
-      ${p("That gap - from 41% to 90% - is your entire competitive opportunity in local search right now.")}
-      ${h2("Here's what most people get wrong:")}
-      ${p("They think they need more reviews. They don't.")}
-      ${p("A business with 50 reviews and 92% response rate will consistently outrank a business with 300 reviews and a 30% response rate.")}
-      ${p("Your competitor might be at 89% and pulling ahead right now. Or they might be at 23% and handing you the entire market.")}
-      ${p("The $9 report tells you which one it is.")}
-      ${cta("Find out where they actually stand - $9 →", BASE_URL + "/analyze")}
-    `),
-  },
-  {
-    subject: "The math that makes response rate = revenue.",
-    html: wrap(`
-      ${h1("Let's talk numbers.")}
-      ${p("Business owners think about Google reviews as a reputation issue. It's actually a revenue issue.")}
-      ${h2("Scenario A: You're at 41% response rate (industry average)")}
-      ${p("→ Google Maps ranking: middle of the pack<br>→ Profile views: baseline<br>→ Calls from Maps: baseline")}
-      ${h2("Scenario B: You're at 90%+ response rate")}
-      ${p("→ +23% Google Maps profile views (documented)<br>→ +18% direction requests<br>→ Higher click-through rate - Google treats you as an active, quality business")}
-      ${p("For a business doing $300K/year where 30% of customers come from Google Maps - that 23% increase in profile views translates to roughly $20,000–$30,000 in additional annual revenue.")}
-      ${p("From responding to reviews faster.")}
-      ${p("The question isn't whether this is worth doing.")}
-      ${p("The question is whether your competitor is already doing it and pulling ahead right now.")}
-      ${cta("Find out - $9 spy report →", BASE_URL + "/analyze")}
-    `),
-  },
-  {
-    subject: "Your competitor is building a moat. You may not be able to see it yet.",
-    html: wrap(`
-      ${h1("There's a point of no return.")}
-      ${p("In local search, response rate advantages compound.")}
-      ${p("Once a competitor establishes a 90%+ response rate and holds it for 6–12 months, the ranking advantage becomes extremely difficult to overcome without matching - and sustaining - their effort.")}
-      ${p("It's not like a backlink gap you can close with a sprint. It's a behavioral signal built over hundreds of individual responses, over months.")}
-      ${p("If your competitor is at 6 months of 90% response rate and you're at 0 - you need 6 months of your own just to get to even. And they'll be at 12 months by then.")}
-      ${p("This is why acting early matters more than acting perfectly.")}
-      ${p("A mediocre response sent today is worth more than a perfect response planned for next week.")}
-      ${p("And a $9 report that shows you exactly how far the gap has grown is worth more than another month of guessing.")}
-      ${cta("Check the gap - $9 →", BASE_URL + "/analyze")}
-      ${p("Live Google data. 60 seconds.")}
-    `),
-  },
-];
-
-const SALES: PoolEmail[] = [
-  {
-    subject: "I'm going to be straight with you.",
-    html: wrap(`
-      ${h1("No pitch. Just this.")}
-      ${p("You've been getting these emails. You've read the stories. You've seen the stats.")}
-      ${p("So I'm not going to pretend you haven't seen the pitch.")}
-      ${h2("Here it is, plainly:")}
-      ${p("Competitor Review Spy is a $9 tool.")}
-      ${p("It pulls live data from Google and shows you, side by side, exactly how your business compares to your top competitors on review count, average rating, 5-star share, and monthly velocity.")}
-      ${p("It takes 60 seconds to run. It gives you data specific to your business and your market, pulled in real time. Then it tells you exactly what to do about what it finds.")}
-      ${p("No subscription. No recurring charge. One report, one decision.")}
-      ${p("If that's worth $9 to you right now:")}
-      ${cta("Get my competitor report - $9 →", BASE_URL + "/analyze")}
-      ${p("If it's not - genuinely, no hard feelings. You know where to find us when the moment is right.")}
-      ${p("And when you're ready to start responding automatically:")}
-      ${cta("Try ReviewReply AI →", REPLY_URL)}
-    `),
-  },
-  {
-    subject: "What does 28 days of not knowing actually cost?",
-    html: wrap(`
-      ${h1("28 days of not knowing.")}
-      ${p("Here's what you've missed while thinking about it:")}
-      ${p("→ Every review your competitor responded to while you went silent<br>→ Every ranking signal they built while you stayed at 41% response rate<br>→ Every customer who chose them because their 1-star had a response and yours didn't")}
-      ${p("This isn't meant to make you feel bad. It's meant to make the cost of waiting real.")}
-      ${p("$9 is less than a coffee. One report takes 60 seconds. The data it gives you is worth more than any marketing tip, SEO guide, or business book you'll read this year.")}
-      ${p("Because it's specific to your business, your competitor, your market.")}
-      ${p("Not an industry average. Not a guess. Their review count, rating, and monthly pace, right now, today.")}
-      ${cta("Get my report - $9 →", BASE_URL + "/analyze")}
-      ${p("Stop guessing. Start knowing.")}
-    `),
-  },
-  {
-    subject: "One stat. One decision. One $9 investment.",
-    html: wrap(`
-      ${h1("Make it simple.")}
-      ${p("Let's cut through everything:")}
-      ${stat("41%", "Average response rate - where most of your competitors are sitting right now")}
-      ${stat("90%", "Where the top businesses in your market are heading")}
-      ${p("The gap between those two numbers is the entire game.")}
-      ${p("Everything else - star ratings, review count, SEO, ads - is secondary to this one metric in local search right now.")}
-      ${p("$9 shows you exactly where your specific competitor sits on rating, review count, and monthly pace.")}
-      ${p("Not an industry average. Their live Google numbers, today.")}
-      ${p("One decision. $9. 60 seconds.")}
-      ${cta("Get my spy report →", BASE_URL + "/analyze")}
-      ${p("And if you want to close the gap automatically:")}
-      ${cta("Try ReviewReply AI →", REPLY_URL)}
-    `),
-  },
-];
-
-// Final pool: story, nurture, sales, repeating. Total = 9.
 export const FACEBOOK_POOL: PoolEmail[] = [
-  STORY[0], NURTURE[0], SALES[0],
-  STORY[1], NURTURE[1], SALES[1],
-  STORY[2], NURTURE[2], SALES[2],
+  FACEBOOK_WELCOME,
+  {
+    subject: 'The 4 numbers that decide who looks better on Google',
+    preview: 'Your star rating is only one of them.',
+    html: wrap(`
+      ${h1('The 4 numbers')}
+      ${p('Hi {{first_name}},')}
+      ${p("When someone searches for a business like yours, they usually look at two or three options side by side. In a few seconds they've judged all of you on four things, whether they know it or not.")}
+      ${h2('Star rating.')}
+      ${p('The obvious one. A 4.7 next to a 4.2 is hard to ignore.')}
+      ${h2('Review count.')}
+      ${p('More reviews make a rating feel more believable. A 4.9 from 8 people reads differently than a 4.6 from 200.')}
+      ${h2('Monthly pace.')}
+      ${p("How many new reviews come in each month. Recent reviews tell people you're busy and still good today, not just three years ago.")}
+      ${h2('5-star share.')}
+      ${p('The percentage of your reviews that are five stars. It\'s often where a "pretty good" business quietly loses to a "great" one.')}
+      ${p("Most owners know their own star rating. The other three are easy to lose track of, and it's even harder to know them for the competitor down the street.")}
+      ${p("That's what the full report does. It puts these four numbers for you and up to 3 competitors side by side, and rolls them into one Review Health Score out of 100 so you can see the gap at a glance.")}
+      ${cta('Compare my numbers for $9', BASE_URL + '/analyze')}
+      ${p('Angel')}
+    `, 'Your star rating is only one of them.'),
+  },
+  {
+    subject: 'What you actually get for $9',
+    preview: 'One-time, no subscription. Here\'s the whole list.',
+    html: wrap(`
+      ${h1('What you get for $9')}
+      ${p('Hi {{first_name}},')}
+      ${p("I'd rather be plain about this than clever, so here's exactly what the Competitor Review Spy report is.")}
+      ${p('You paste in your Google Business link and up to 3 competitors. You pay $9 once. Your report shows up by email within minutes and stays in your dashboard.')}
+      ${p('Inside, you get:')}
+      ${p('A Review Health Score out of 100 for you and each competitor<br>Rank badges showing where you place on star rating, review volume and 5-star rate<br>A side-by-side table: reviews, average rating, new reviews per month, and 5-star share<br>Every low-star review on your profile that has no reply yet, with the exact text, so you can deal with it today<br>A priority action plan of up to four steps, ranked by urgency, each with a timeframe')}
+      ${p("It's built from live Google data. No subscription, no recurring charge. Payment goes through Stripe.")}
+      ${p("If now isn't the right time, that's completely fine. The next couple of emails are just useful tips either way.")}
+      ${cta('Get my $9 report', BASE_URL + '/analyze')}
+      ${p('Angel')}
+    `, "One-time, no subscription. Here's the whole list."),
+  },
+  {
+    subject: 'The reviews you forgot to answer',
+    preview: 'How to reply to a bad review in four short sentences.',
+    html: wrap(`
+      ${h1('The reviews you forgot to answer')}
+      ${p('Hi {{first_name}},')}
+      ${p("Here's one thing you can fix this week, whether you ever buy anything from me or not.")}
+      ${p("Go to your Google profile and look for low-star reviews with no reply under them. It's easy to have one or two you meant to answer and never got to.")}
+      ${p("A good reply to a bad review is shorter than you'd think. Four sentences:")}
+      ${p('1. Thank them for taking the time to share it.<br>2. Say sorry the visit didn\'t go the way they hoped, without arguing details in public.<br>3. Say what you\'re doing about it, if anything has changed.<br>4. Invite them to contact you directly.')}
+      ${p('For example: "Thanks for letting us know, Sam. I\'m sorry your order took so long on Saturday. We\'ve added another person to the weekend shift since then. If you\'re open to it, please call me at the shop and I\'ll make it right."')}
+      ${p("That reply isn't really for Sam. It's for every person who reads that review after him.")}
+      ${p("If you'd like a list of every unanswered low-star review on your profile, with the text of each one, the $9 report pulls them out for you, right next to how you compare with up to 3 competitors.")}
+      ${cta('Find my unanswered reviews', BASE_URL + '/analyze')}
+      ${p('Angel')}
+    `, 'How to reply to a bad review in four short sentences.'),
+  },
+  {
+    subject: 'How to ask for reviews without feeling awkward',
+    preview: 'Three short scripts you can copy today.',
+    html: wrap(`
+      ${h1('How to ask for reviews')}
+      ${p('Hi {{first_name}},')}
+      ${p("A lot of good businesses get fewer reviews than they deserve for one simple reason: asking feels awkward, so they don't ask.")}
+      ${p("Here are three ways to ask that don't feel like begging.")}
+      ${h2('In person, at the counter or the door:')}
+      ${p('"I\'m really glad you enjoyed it. If you have a minute later, a Google review would mean a lot to us."')}
+      ${h2('By text, the same day:')}
+      ${p('"Hi Jordan, thanks for choosing us today. If you have a second, here\'s a direct link to leave a quick Google review: [link]"')}
+      ${h2('On paper:')}
+      ${p('A small card or a QR code on your receipt or invoice that goes straight to your Google review form.')}
+      ${p("Three things make the biggest difference: ask right after a good experience, send a direct link so they don't have to search, and keep it to one sentence.")}
+      ${p('How many to aim for? Look at how many new reviews your closest competitor gets each month and try to match it. The $9 report shows you that number for you and for up to 3 competitors, side by side.')}
+      ${cta("See my competitor's monthly pace", BASE_URL + '/analyze')}
+      ${p('Angel')}
+    `, 'Three short scripts you can copy today.'),
+  },
+  {
+    subject: 'What a report looks like (sample numbers)',
+    preview: "Made-up numbers, real layout. Here's how I'd read it.",
+    html: wrap(`
+      ${h1('What a report looks like')}
+      ${p('Hi {{first_name}},')}
+      ${p("If you've wondered what the report actually looks like, here's the sample from the website. The businesses and numbers are made up, but the layout is exactly what you'd get.")}
+      ${p('Your business: 48 reviews, 4.2 rating, 2 new per month, 58% 5-star share<br>Main competitor: 214 reviews, 4.7 rating, 11 new per month, 76% 5-star share<br>Local rival: 97 reviews, 4.5 rating, 5 new per month, 70% 5-star share')}
+      ${p("Here's how I'd read it if this were your business.")}
+      ${p("The rating gap (4.2 vs 4.7) is real, but it's not the first thing I'd fix. The bigger story is the pace: 2 new reviews a month against 11. At that rate the gap gets wider every month, and fresh reviews are what most people read first.")}
+      ${p("So the plan would be: answer any low-star reviews still sitting there, then start asking every happy customer, every week. That's usually what the report's action plan puts at the top, too.")}
+      ${p("Your numbers will tell their own story. Maybe you're ahead and just need to protect it. Either way, it's better to know.")}
+      ${cta('Run my report for $9', BASE_URL + '/analyze')}
+      ${p('Angel')}
+    `, "Made-up numbers, real layout. Here's how I'd read it."),
+  },
+  {
+    subject: 'My last email in this series',
+    preview: 'Plus one quick question, if you have 10 seconds.',
+    html: wrap(`
+      ${h1('Last email in this series')}
+      ${p('Hi {{first_name}},')}
+      ${p("This is the last email in this series, so I'll keep it short.")}
+      ${p("Over the past two weeks I've shared the four numbers that matter, how to answer a tough review, and how to ask for more reviews without feeling awkward. If you've used even one of those, that's a win.")}
+      ${p("If you haven't run your report, I'd honestly like to know why. Was it the price, the timing, not sure what you'd get, or something else? Just hit reply and tell me in a word or two. I read every reply myself, and it helps me make this better.")}
+      ${p("And if you'd like to see where you stand, the report is here whenever you're ready.")}
+      ${cta('Get my $9 report', BASE_URL + '/analyze')}
+      ${p('Thanks for reading,<br>Angel')}
+    `, 'Plus one quick question, if you have 10 seconds.'),
+  },
 ];
 
-// Already queued indexes can sit past the first pass. Keep resolving them.
-// New scheduling in the Sunday cron does not wrap.
-export function getPoolEmail(stepIndex: number): PoolEmail {
-  const length = FACEBOOK_POOL.length;
-  const index = ((stepIndex % length) + length) % length;
-  return FACEBOOK_POOL[index];
+export function getPoolEmail(stepIndex: number): PoolEmail | null {
+  if (!Number.isInteger(stepIndex) || stepIndex < 0 || stepIndex >= FACEBOOK_POOL.length) {
+    return null;
+  }
+  return FACEBOOK_POOL[stepIndex];
 }

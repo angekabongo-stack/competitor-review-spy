@@ -12,19 +12,19 @@ export const metadata: Metadata = {
 
 const STATS = [
   {
-    number: '2.7',
-    unit: ' days',
-    label: 'Average time businesses take to respond to a Google review',
-  },
-  {
-    number: '68%',
+    number: '4',
     unit: '',
-    label: 'Of businesses never respond to their negative reviews',
+    label: 'Numbers compared: rating, review count, monthly pace, and 5-star share',
   },
   {
     number: '3',
     unit: '',
-    label: 'Live metrics compared: rating, review volume, and 5-star share',
+    label: 'Up to 3 competitors in one $9 report',
+  },
+  {
+    number: '$9',
+    unit: '',
+    label: 'One-time report. No subscription.',
   },
 ];
 
@@ -32,7 +32,7 @@ const HOW_IT_WORKS = [
   {
     step: '01',
     title: 'Enter URLs',
-    body: "Paste your Google Business URL and your top competitor's.",
+    body: 'Paste your Google Business URL and up to 3 competitors.',
   },
   {
     step: '02',
@@ -55,7 +55,7 @@ export default function SpyReportPage() {
         aria-hidden="true"
       />
 
-      {/* Minimal nav — logo only, no distracting links */}
+      {/* Minimal nav: logo only, no distracting links */}
       <nav className="relative z-10 border-b border-cream-border px-6 py-4 flex items-center justify-center">
         <span className="font-heading text-red-accent tracking-widest text-xl">REVIEW SPY</span>
       </nav>
@@ -78,8 +78,8 @@ export default function SpyReportPage() {
         </h1>
 
         <p className="text-cream-muted text-lg max-w-xl mx-auto mb-10 leading-relaxed">
-          In 60 seconds, see exactly how your competitor&apos;s Google review strategy compares to
-          yours: review count, star rating, monthly velocity, and more.
+          See how your Google reviews compare with up to 3 competitors: review count, star rating,
+          monthly pace, and 5-star share.
         </p>
 
         <LeadCaptureForm />
@@ -110,10 +110,9 @@ export default function SpyReportPage() {
       {/* Story proof */}
       <section className="relative z-10 max-w-2xl mx-auto px-6 py-8">
         <div className="bg-cream-faint border border-red-accent/20 rounded-xl p-8">
-          <p className="text-cream-muted text-xs uppercase tracking-widest mb-4">Real result</p>
+          <p className="text-cream-muted text-xs uppercase tracking-widest mb-4">Sample comparison</p>
           <p className="text-cream text-lg leading-relaxed mb-6 italic">
-            &ldquo;I ran a $9 report on my top competitor. I expected to feel better about
-            myself.&rdquo;
+            Made-up numbers, real layout. This is the kind of gap a report can show.
           </p>
           <div className="grid grid-cols-2 gap-4 mb-6 text-sm">
             <div className="bg-bg rounded-lg p-4 border border-cream-border">
@@ -130,8 +129,8 @@ export default function SpyReportPage() {
             </div>
           </div>
           <p className="text-cream-muted text-sm leading-relaxed">
-            Same service area. Same price range. Same star rating. Different Google Maps ranking.
-            Now I know exactly what I&apos;m up against.
+            Same service area. Same price range. Different review count and monthly pace.
+            A side-by-side report is how you see whether that gap is yours.
           </p>
         </div>
       </section>

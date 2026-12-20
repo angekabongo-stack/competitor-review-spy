@@ -3,7 +3,6 @@ import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
 import { sendResultsEmail } from '@/lib/resend';
-import { sendWelcomeEmail } from '@/lib/brevo';
 import { enrollBuyerDrip, stopSalesEmails } from '@/lib/email-audience';
 
 export async function POST(req: NextRequest) {
@@ -34,8 +33,6 @@ export async function POST(req: NextRequest) {
     console.error('Webhook signature error:', err);
     return NextResponse.json({ error: 'Invalid signature' }, { status: 400 });
   }
-
-  let brevoWelcome: boolean | undefined;
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
@@ -73,19 +70,17 @@ export async function POST(req: NextRequest) {
       })
       .eq('id', analysisId);
 
-    // Send report emails + welcome email (via Brevo).
-    // A Brevo failure must not fail the webhook, or Stripe will retry the payment.
     if (businessData) {
       const userName: string | undefined = record.user_id
         ? (await supabase.auth.admin.getUserById(record.user_id))
             .data?.user?.user_metadata?.name
         : undefined;
 
-      const [, welcome] = await Promise.all([
-        sendResultsEmail(record.email, businessData, filteredCompetitors),
-        sendWelcomeEmail(record.email, userName),
-      ]);
-      brevoWelcome = welcome.ok;
+      await sendResultsEmail(record.email, businessData, filteredCompetitors, {
+        firstName: userName,
+        reviewReplyOptIn:
+          Boolean(record.reviewreply_opt_in) || session.metadata?.reviewreply_opt_in === 'true',
+      });
 
       await supabase
         .from('analyses')
@@ -98,9 +93,5 @@ export async function POST(req: NextRequest) {
     await enrollBuyerDrip(record.email);
   }
 
-  return NextResponse.json(
-    brevoWelcome === undefined
-      ? { received: true }
-      : { received: true, brevo: { welcome: brevoWelcome } },
-  );
+  return NextResponse.json({ received: true });
 }

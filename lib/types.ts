@@ -33,6 +33,7 @@ export interface AnalysisRecord {
   competitors_data: BusinessAnalysis[] | null;
   follow_up_sent: boolean;
   user_id?: string | null;
+  reviewreply_opt_in?: boolean | null;
 }
 
 export interface CheckoutPayload {
@@ -40,6 +41,7 @@ export interface CheckoutPayload {
   competitor_urls: string[];
   industry: string;
   email: string;
+  reviewreply_opt_in?: boolean;
 }
 
 export interface GapMetric {

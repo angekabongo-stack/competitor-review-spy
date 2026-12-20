@@ -6,6 +6,12 @@ import { brevoFailureLeavesPending, sendBrevoEmail } from '@/lib/brevo';
 import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
 import { paidReportEmails, stopSalesEmails } from '@/lib/email-audience';
 import { marketingSendFields, personalizeMarketingHtml, resendFromHeader } from '@/lib/email-marketing';
+import { applyMergeFields, firstNameFallback } from '@/lib/email-merge';
+import {
+  hasFreeSnapshot,
+  mergeFieldsForEmail,
+  reviewReplyOptInForEmail,
+} from '@/lib/email-context';
 import { bearerAuthorized } from '@/lib/security';
 
 const FROM = process.env.RESEND_FROM_EMAIL ?? 'noreply@competitor-review-spy.com';
@@ -71,7 +77,21 @@ export async function GET(req: NextRequest) {
     }
 
     const sequence = listType === 'buyers' ? BUYERS_SEQUENCE : LEADS_SEQUENCE;
-    const nextEmail = sequence.find((item) => item.day > (sub.last_sent_day ?? 0));
+    const optedIn = listType === 'buyers' ? await reviewReplyOptInForEmail(recipient) : false;
+    const snapshotDone = listType === 'leads' ? await hasFreeSnapshot(recipient) : false;
+
+    let nextEmail = sequence.find((item) => item.day > (sub.last_sent_day ?? 0));
+    while (nextEmail) {
+      if (nextEmail.requiresReviewReplyOptIn && !optedIn) {
+        nextEmail = sequence.find((item) => item.day > nextEmail!.day);
+        continue;
+      }
+      if (nextEmail.skipIfSnapshot && snapshotDone) {
+        nextEmail = sequence.find((item) => item.day > nextEmail!.day);
+        continue;
+      }
+      break;
+    }
 
     if (!nextEmail) {
       await supabase
@@ -82,11 +102,12 @@ export async function GET(req: NextRequest) {
     }
 
     try {
+      const fields = await mergeFieldsForEmail(recipient);
       await resend.emails.send({
         from: resendFromHeader(FROM),
         to: recipient,
-        subject: nextEmail.subject,
-        html: personalizeMarketingHtml(nextEmail.html, recipient),
+        subject: applyMergeFields(nextEmail.subject, fields),
+        html: personalizeMarketingHtml(applyMergeFields(nextEmail.html, fields), recipient),
         ...marketingSendFields(recipient),
       });
 
@@ -113,8 +134,6 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  // Pending Facebook rows are sent even when the lead is past one rotation pass.
-  // Only an unsubscribe or a paid report cancels them.
   const { data: fbQueue } = await supabase
     .from('facebook_scheduled_emails')
     .select('id, lead_id, email_index, facebook_leads(email, name, unsubscribed)')
@@ -145,11 +164,22 @@ export async function GET(req: NextRequest) {
     }
 
     const email = getPoolEmail(row.email_index);
+    if (!email) {
+      const { error: staleError } = await supabase
+        .from('facebook_scheduled_emails')
+        .update({ status: 'cancelled' })
+        .eq('id', row.id);
+      if (staleError) console.error('drip-emails: could not cancel retired facebook email');
+      else fbCancelled++;
+      continue;
+    }
+
+    const fields = await mergeFieldsForEmail(lead.email, { first_name: lead.name });
     const result = await sendBrevoEmail(
       lead.email,
-      lead.name || lead.email,
-      email.subject,
-      email.html,
+      firstNameFallback(lead.name, lead.email),
+      applyMergeFields(email.subject, fields),
+      applyMergeFields(email.html, fields),
       'facebookSequenceEmail',
     );
 

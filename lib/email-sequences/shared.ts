@@ -4,13 +4,21 @@ export interface SequenceEmail {
   day: number;
   subject: string;
   html: string;
+  preview?: string;
+  requiresReviewReplyOptIn?: boolean;
+  skipIfSnapshot?: boolean;
 }
 
 const BASE_URL = 'https://competitor-review-spy.com';
 const REPLY_URL = 'https://reviewreplyai.ca';
 
-export function wrap(content: string): string {
+export function previewText(text: string): string {
+  return `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${text}</div>`;
+}
+
+export function wrap(content: string, preview?: string): string {
   return `<div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;max-width:560px;margin:0 auto;padding:40px 24px;background:#080808;color:#F5F2EB">
+    ${preview ? previewText(preview) : ''}
     ${content}
     ${marketingFooterHtml()}
   </div>`;

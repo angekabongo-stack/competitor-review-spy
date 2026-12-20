@@ -61,6 +61,7 @@ export default function AnalyzePage() {
 function AnalyzeForm() {
   const searchParams = useSearchParams();
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [reviewReplyOptIn, setReviewReplyOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -122,6 +123,7 @@ function AnalyzeForm() {
           competitor_urls,
           industry: form.industry,
           email: form.email,
+          reviewreply_opt_in: reviewReplyOptIn,
         }),
       });
 
@@ -133,13 +135,13 @@ function AnalyzeForm() {
         return;
       }
 
-      // Facebook Pixel — InitiateCheckout fires just before Stripe redirect
+      // Facebook Pixel InitiateCheckout fires just before Stripe redirect
       if (typeof window !== 'undefined' && (window as any).fbq) {
         (window as any).fbq('track', 'InitiateCheckout', { value: 9.00, currency: 'USD' });
       }
       window.location.href = data.checkoutUrl;
     } catch {
-      setError('Network error — please check your connection and try again.');
+      setError('Network error. Please check your connection and try again.');
       setLoading(false);
     }
   }
@@ -152,8 +154,8 @@ function AnalyzeForm() {
             Enter your URLs
           </h1>
           <p className="text-cream-muted text-base">
-            Paste the Google Maps / Google Business URLs below. We&apos;ll pull live
-            review data and generate your report instantly after payment.
+            Paste the Google Maps / Google Business URLs below. You can add up to 3 competitors.
+            We&apos;ll pull live review data and generate your report after payment.
           </p>
         </div>
 
@@ -247,6 +249,19 @@ function AnalyzeForm() {
             </p>
           </div>
 
+          <label className="flex items-start gap-3 text-sm text-cream-muted">
+            <input
+              type="checkbox"
+              checked={reviewReplyOptIn}
+              onChange={(e) => setReviewReplyOptIn(e.target.checked)}
+              className="mt-1"
+            />
+            <span>
+              Email me about ReviewReply AI, a separate tool for drafting review replies. Leave this
+              unchecked if you only want Competitor Review Spy emails.
+            </span>
+          </label>
+
           {/* Error */}
           {error && (
             <div className="bg-red-accent/10 border border-red-accent/40 rounded-lg px-4 py-3">
@@ -277,6 +292,9 @@ function AnalyzeForm() {
 
           <p className="text-center text-cream-muted text-xs">
             Secure payment via Stripe · One-time charge · No subscription
+          </p>
+          <p className="text-center text-cream-muted text-xs">
+            Refund only if the report fails or has an error.
           </p>
           <p className="text-center text-cream-muted text-xs">
             By paying you agree to the{' '}

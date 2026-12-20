@@ -44,7 +44,7 @@ export default function ActionPlan({
             ))}
           </div>
           <p className="text-cream-muted text-xs mt-3 leading-relaxed">
-            Every future customer reading these reviews also sees your silence. A professional reply, even two sentences, turns a liability into proof that you care.
+            Everyone who reads this review later will also see whether you answered. A short, calm reply, even two sentences, shows them you care.
           </p>
         </div>
       )}

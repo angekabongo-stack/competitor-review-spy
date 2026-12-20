@@ -91,8 +91,8 @@ export default async function DashboardPage() {
               Generate a review reply
             </h2>
             <p className="text-cream-muted text-sm leading-relaxed">
-              ReviewReplyAI writes personalised, on-brand replies to every Google review - so
-              you always respond within minutes, not days.
+              ReviewReply AI drafts replies to Google reviews. You can try it on reviewreplyai.ca
+              if you want help answering the reviews in your report.
             </p>
           </div>
           <a

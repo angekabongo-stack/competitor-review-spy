@@ -43,7 +43,7 @@ Enter your email → get a breakdown of what separates top-ranked local business
 
 ━━━ REFUND POLICY ━━━
 
-Full refund within 24 hours of purchase if the report failed to generate or is clearly incorrect. Contact support@competitor-review-spy.com with your purchase email. If you simply didn't find it useful, we offer a no-questions-asked refund within 24 hours. Refunds processed within 1 business day via Stripe.
+Refund only if the report fails or has an error. Contact support@competitor-review-spy.com with the purchase email.
 
 ━━━ COMMON QUESTIONS ━━━
 
@@ -73,14 +73,14 @@ A: Any business with a Google Business Profile - restaurants, salons, dental, au
 
 ━━━ ECOSYSTEM ━━━
 
-• ReviewReply AI (reviewreplyai.ca) - AI that responds to your Google reviews automatically. The report links directly to it.
+• ReviewReply AI (reviewreplyai.ca) - a separate tool that drafts Google review replies. Competitor Review Spy does not email buyers about it unless they opt in.
 • Review Request Generator (review-request-generator.vercel.app) - $14 tool that creates personalized review request templates (email, SMS, QR code) so you can get more reviews.
 • Coming soon: Review Score Checker ($9), Google Profile Bio Builder ($14), Reputation Report Card
 
 ━━━ HANDLING REFUND REQUESTS ━━━
 
 1. Acknowledge with empathy - never argue
-2. Confirm 24-hour policy
+2. Confirm the refund policy: refund only if the report fails or has an error
 3. Ask for purchase email
 4. Say: "I'm flagging this for our team right now. You'll hear back within a few hours." Provide support@competitor-review-spy.com
 5. Leave them feeling respected

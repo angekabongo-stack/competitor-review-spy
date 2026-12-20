@@ -1,12 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServiceSupabase } from '@/lib/supabase';
 import { sendBrevoEmail, addContactToList } from '@/lib/brevo';
-import { getPoolEmail } from '@/lib/email-sequences/facebook-pool';
+import { FACEBOOK_WELCOME } from '@/lib/email-sequences/facebook-pool';
 import { paidReportEmails, stopSalesEmails } from '@/lib/email-audience';
+import { isOnLeadsDrip } from '@/lib/email-context';
+import { applyMergeFields, firstNameFallback } from '@/lib/email-merge';
 import { isEmail, sanitizePlain } from '@/lib/security';
 import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 const BREVO_LEADS_LIST_ID = 3;
+const FACEBOOK_LAST_INDEX = 6;
 
 export async function POST(req: NextRequest) {
   const limited = rateLimit(`lead:${clientIp(req)}`, 5, 60_000);
@@ -23,7 +26,8 @@ export async function POST(req: NextRequest) {
   }
 
   const email = (body.email ?? '').trim().toLowerCase();
-  const name = sanitizePlain(body.name, 80) || email.split('@')[0];
+  const rawName = sanitizePlain(body.name, 80);
+  const name = rawName && !rawName.includes('@') ? rawName : '';
 
   if (!isEmail(email)) {
     return NextResponse.json({ error: 'Valid email required' }, { status: 400 });
@@ -31,8 +35,8 @@ export async function POST(req: NextRequest) {
 
   const supabase = getServiceSupabase();
   const isBuyer = (await paidReportEmails([email])).has(email);
+  const alreadyOnLeadsDrip = await isOnLeadsDrip(email);
 
-  // Skip duplicates silently. A buyer is removed from the sales rotation.
   const { data: existing } = await supabase
     .from('facebook_leads')
     .select('id')
@@ -47,25 +51,27 @@ export async function POST(req: NextRequest) {
   if (isBuyer) {
     await supabase.from('facebook_leads').insert({
       email,
-      name,
+      name: name || null,
       source: 'facebook_ad',
       unsubscribed: true,
       finished: true,
-      last_scheduled_index: 8,
+      last_scheduled_index: FACEBOOK_LAST_INDEX,
     });
     return NextResponse.json({ ok: true, brevo: { contact: false, email: false } });
   }
 
   let { error: insertError } = await supabase.from('facebook_leads').insert({
     email,
-    name,
+    name: name || null,
     source: 'facebook_ad',
-    last_scheduled_index: -1,
+    last_scheduled_index: alreadyOnLeadsDrip ? FACEBOOK_LAST_INDEX : -1,
+    finished: alreadyOnLeadsDrip,
+    unsubscribed: alreadyOnLeadsDrip,
   });
   if (insertError) {
     const retry = await supabase.from('facebook_leads').insert({
       email,
-      name,
+      name: name || null,
       source: 'facebook_ad',
     });
     insertError = retry.error;
@@ -75,27 +81,25 @@ export async function POST(req: NextRequest) {
     console.error('facebook lead insert skipped:', insertError.message);
   }
 
-  // Add to Brevo contact list so subscriber counts are tracked.
-  // A Brevo failure still returns ok so the lead form can finish.
-  const contact = await addContactToList(email, name, BREVO_LEADS_LIST_ID, {
+  const contact = await addContactToList(email, name || undefined, BREVO_LEADS_LIST_ID, {
     operation: 'facebookLeadAddContact',
   });
 
-  // Send welcome email immediately (index 0 = first story)
-  const welcome = getPoolEmail(0);
+  const firstName = firstNameFallback(name, email);
   const welcomeEmail = await sendBrevoEmail(
     email,
-    name,
-    welcome.subject,
-    welcome.html,
+    firstName,
+    FACEBOOK_WELCOME.subject,
+    applyMergeFields(FACEBOOK_WELCOME.html, { first_name: firstName }),
     'facebookLeadWelcome',
   );
 
-  // Mark index 0 as scheduled so Sunday cron starts from index 1
-  await supabase
-    .from('facebook_leads')
-    .update({ last_scheduled_index: 0 })
-    .eq('email', email);
+  if (!alreadyOnLeadsDrip) {
+    await supabase
+      .from('facebook_leads')
+      .update({ last_scheduled_index: 0 })
+      .eq('email', email);
+  }
 
   return NextResponse.json({
     ok: true,

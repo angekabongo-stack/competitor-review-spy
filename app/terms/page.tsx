@@ -60,15 +60,11 @@ export default function TermsPage() {
 
       <LegalSection heading="Refunds">
         <p>
-          The report is a digital product. You ask us to prepare and send it right after payment.
+          Refund only if the report fails or has an error.
         </p>
         <p>
-          If we do not deliver the report, contact us and we will send it or refund the $9.
-        </p>
-        <p>
-          If the report was delivered, the sale is final, except where the law does not allow a
-          final sale. If the report never arrived or you cannot use it, email us within 14 days and
-          we will resend it or refund the $9.
+          If that happens, email support@competitor-review-spy.com with the email you used at
+          checkout.
         </p>
       </LegalSection>
 

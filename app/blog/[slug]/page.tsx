@@ -26,6 +26,31 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
+function renderInline(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, j) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={j} className="text-cream font-semibold">{part.slice(2, -2)}</strong>;
+    }
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link) {
+      const href = link[2];
+      const external = href.startsWith('http');
+      return (
+        <a
+          key={j}
+          href={href}
+          className="text-red-accent hover:underline"
+          {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        >
+          {link[1]}
+        </a>
+      );
+    }
+    return part;
+  });
+}
+
 function renderContent(content: string) {
   const lines = content.split('\n');
   return lines.map((line, i) => {
@@ -35,24 +60,11 @@ function renderContent(content: string) {
       return <p key={i} className="font-semibold text-cream mb-3">{line.slice(2, -2)}</p>;
     }
     if (line.startsWith('---')) return <hr key={i} className="border-cream-border my-8" />;
-    if (line.startsWith('*') && line.endsWith('*') && line.startsWith('*Ready') === false) {
-      return <p key={i} className="italic text-cream-muted text-sm mb-3">{line.slice(1, -1)}</p>;
+    if (line.startsWith('*') && line.endsWith('*')) {
+      return <p key={i} className="italic text-cream-muted text-sm mb-3">{renderInline(line.slice(1, -1))}</p>;
     }
     if (line.trim() === '') return <div key={i} className="mb-4" />;
-    // Inline bold
-    const parts = line.split(/(\*\*[^*]+\*\*)/g);
-    if (parts.length > 1) {
-      return (
-        <p key={i} className="text-cream-muted leading-relaxed mb-3">
-          {parts.map((part, j) =>
-            part.startsWith('**') && part.endsWith('**')
-              ? <strong key={j} className="text-cream font-semibold">{part.slice(2, -2)}</strong>
-              : part
-          )}
-        </p>
-      );
-    }
-    return <p key={i} className="text-cream-muted leading-relaxed mb-3">{line}</p>;
+    return <p key={i} className="text-cream-muted leading-relaxed mb-3">{renderInline(line)}</p>;
   });
 }
 
@@ -85,7 +97,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
       <nav className="border-b border-cream-border px-6 py-4 flex items-center justify-between max-w-7xl mx-auto">
         <Link href="/" className="font-heading text-red-accent tracking-widest text-xl">REVIEW SPY</Link>
         <Link href="/analyze" className="text-sm font-semibold text-cream-muted hover:text-cream transition-colors">
-          Get Report — $9 →
+          Get Report, $9 →
         </Link>
       </nav>
 
@@ -141,7 +153,7 @@ export default function BlogPostPage({ params }: { params: { slug: string } }) {
           <aside className="lg:w-72 space-y-6 shrink-0">
             <div className="bg-red-accent/5 border border-red-accent/40 rounded-xl p-6 sticky top-6">
               <h3 className="font-heading text-xl text-cream tracking-wide mb-2">Get Your Report</h3>
-              <p className="text-cream-muted text-sm mb-4">Compare your reviews to 3 competitors. $9 one-time.</p>
+              <p className="text-cream-muted text-sm mb-4">Compare your reviews to up to 3 competitors. $9 one-time.</p>
               <Link href="/analyze" className="block text-center bg-red-accent hover:bg-red-hover text-white font-semibold text-sm py-3 rounded-lg transition-colors">
                 Start now →
               </Link>

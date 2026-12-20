@@ -274,7 +274,7 @@ export default function FreeReportPage() {
                 Unlock the full breakdown - free
               </h2>
               <p className="text-cream-muted text-sm mb-4">
-                We&apos;ll email you exactly where the gap is between you and your top competitor, and the 3 moves to close it.
+                We&apos;ll email your Review Health Score and what the free check can and cannot show. The full report compares you with up to 3 competitors.
               </p>
 
               <form onSubmit={handleEmailSubmit} className="space-y-3">
@@ -341,7 +341,7 @@ export default function FreeReportPage() {
                 "Their star rating and 5-star share vs yours",
                 "How many reviews they're getting per month vs you",
                 "Their reputation score - and the exact gap between you",
-                "The 3 moves that close it fastest in your specific market",
+                "A short action plan in order of what to do first",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-3">
                   <span className="text-red-accent mt-0.5 flex-shrink-0">→</span>
@@ -354,7 +354,7 @@ export default function FreeReportPage() {
             <div className="bg-red-accent/5 border border-red-accent/30 rounded-xl p-6">
               <p className="text-red-accent text-xs font-semibold uppercase tracking-widest mb-2">Full report</p>
               <h2 className="font-heading text-3xl text-cream tracking-wide mb-3">
-                See their actual numbers.<br />$9. 60 seconds.
+                See their actual numbers.<br />$9. Results in minutes.
               </h2>
               <p className="text-cream-muted text-sm leading-relaxed mb-5">
                 Live Google data. Your business vs your specific competitor, side by side. Star rating, review velocity, 5-star share, and a priority action plan. One-time charge. No subscription.

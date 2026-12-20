@@ -76,7 +76,7 @@ export default function FreePreviewPage() {
                 Is your competitor outranking you on Google?
               </h1>
               <p className="text-cream-muted text-sm leading-relaxed mb-6">
-                Enter your email and we&apos;ll send you a breakdown of exactly what the top-ranked local businesses do differently - and the 3 moves that close the gap fastest.
+                Enter your email and we&apos;ll send you a breakdown of what the top local businesses do differently, the 3 moves that close a review gap, and how to ask for reviews without feeling awkward.
               </p>
 
               {/* Social proof */}
@@ -164,7 +164,7 @@ export default function FreePreviewPage() {
 
                 <div className="border-t border-cream-border pt-3">
                   <p className="text-cream-muted text-xs text-center">
-                    The gap above is exactly why Competitor #1 ranks higher on Google Maps.
+                    The gap above is a sample of the numbers customers see when they compare two listings.
                   </p>
                 </div>
               </div>
