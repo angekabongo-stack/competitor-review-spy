@@ -57,7 +57,16 @@ export function calcCompetitiveRanks(
 }
 
 export function getUnansweredNegative(business: BusinessAnalysis): ReviewSample[] {
-  return business.reviews_sample.filter(r => r.rating <= 3 && !r.has_response).slice(0, 3);
+  return unansweredNegativeReviews(business).slice(0, 3);
+}
+
+export function unansweredNegativeReviews(business: BusinessAnalysis): ReviewSample[] {
+  return (business.reviews_sample ?? []).filter(r => r.rating <= 3 && !r.has_response);
+}
+
+export function countUnansweredNegative(business: BusinessAnalysis | null | undefined): number {
+  if (!business) return 0;
+  return unansweredNegativeReviews(business).length;
 }
 
 export interface Action {
@@ -79,8 +88,8 @@ export function buildActionPlan(
     actions.push({
       priority: 1,
       timeframe: 'Today',
-      title: `Respond to your ${unansweredNeg.length} unanswered negative review${unansweredNeg.length > 1 ? 's' : ''}`,
-      body: 'Every unanswered 1-3 star review is a public signal that you do not care. A professional reply, even a short one, flips the narrative for every future customer reading that thread.',
+      title: `Reply to your ${unansweredNeg.length} unanswered negative review${unansweredNeg.length > 1 ? 's' : ''}`,
+      body: 'A short, professional reply shows every future reader that you listen. Thank them, apologize for their experience, and invite them to contact you directly.',
       urgency: 'critical',
     });
   }
@@ -94,7 +103,7 @@ export function buildActionPlan(
         priority: actions.length + 1,
         timeframe: 'This month',
         title: 'Launch a review request campaign',
-        body: `${topVolComp.name} has ${topVolComp.total_reviews - business.total_reviews} more reviews than you. Text your last 20 customers a direct Google review link. SMS converts 3-5x better than email for review requests.`,
+        body: `${topVolComp.name} has ${topVolComp.total_reviews - business.total_reviews} more reviews than you. Send your last 20 happy customers a short text with a direct link to your Google review form.`,
         urgency: 'high',
       });
     }
@@ -107,7 +116,7 @@ export function buildActionPlan(
         priority: actions.length + 1,
         timeframe: 'Ongoing',
         title: 'Improve your 5-star rate',
-        body: `Your average rating is ${business.avg_rating.toFixed(1)} vs ${topRatingComp.avg_rating.toFixed(1)} for ${topRatingComp.name}. Only ask for reviews immediately after a positive interaction. Timing is the single biggest lever on star rating.`,
+        body: `Your average rating is ${business.avg_rating.toFixed(1)} vs ${topRatingComp.avg_rating.toFixed(1)} for ${topRatingComp.name}. Ask right after a great experience, when people are most likely to leave five stars.`,
         urgency: 'medium',
       });
     }
@@ -117,7 +126,7 @@ export function buildActionPlan(
     priority: actions.length + 1,
     timeframe: 'Long-term',
     title: 'Reply to new reviews while they are fresh',
-    body: 'A short public reply shows the next customer you are paying attention. ReviewReplyAI drafts replies in your brand voice so new reviews do not sit unanswered.',
+    body: 'A quick reply to every new review shows the next customer you are paying attention.',
     urgency: 'medium',
   });
 

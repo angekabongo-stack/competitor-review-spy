@@ -14,7 +14,7 @@ export default function SuccessPage({ searchParams }: Props) {
 
   return (
     <main className="min-h-screen bg-bg flex items-center justify-center px-6">
-      {/* Facebook Pixel — Purchase event fires once on this page */}
+      {/* Facebook Pixel Purchase event fires once on this page */}
       <Script id="fb-purchase" strategy="afterInteractive">
         {`fbq('track', 'Purchase', { value: 9.00, currency: 'USD' });`}
       </Script>
@@ -36,7 +36,7 @@ export default function SuccessPage({ searchParams }: Props) {
         </h1>
 
         <p className="text-cream-muted text-base leading-relaxed mb-6">
-          Your competitor report is ready. Click below to open it — a copy is also
+          Your competitor report is ready. Click below to open it. A copy is also
           on its way to your inbox.
         </p>
 

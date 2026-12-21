@@ -5,7 +5,7 @@ import BlogCard from '@/components/BlogCard';
 import NewsletterSignup from '@/components/NewsletterSignup';
 
 export const metadata: Metadata = {
-  title: 'Blog — Google Review Strategy for Small Business',
+  title: 'Blog: Google Review Strategy for Small Business',
   description:
     'Practical guides on competitor review analysis, google review benchmarks, and review strategy for small business owners.',
   alternates: { canonical: 'https://competitor-review-spy.com/blog' },
@@ -20,7 +20,7 @@ export default function BlogPage() {
       <nav className="border-b border-cream-border px-6 py-4 flex items-center justify-between max-w-7xl mx-auto">
         <Link href="/" className="font-heading text-red-accent tracking-widest text-xl">REVIEW SPY</Link>
         <Link href="/analyze" className="text-sm font-semibold text-cream-muted hover:text-cream transition-colors">
-          Get Report — $9 →
+          Get Report, $9 →
         </Link>
       </nav>
 
@@ -64,10 +64,10 @@ export default function BlogPage() {
             <div className="bg-red-accent/5 border border-red-accent/40 rounded-xl p-6">
               <h3 className="font-heading text-xl text-cream tracking-wide mb-2">See Your Competitive Position</h3>
               <p className="text-cream-muted text-sm mb-4">
-                Compare your Google reviews against 3 competitors. Live data, instant report.
+                Compare your Google reviews against up to 3 competitors. Live data, report by email.
               </p>
               <Link href="/analyze" className="block text-center bg-red-accent hover:bg-red-hover text-white font-semibold text-sm py-3 rounded-lg transition-colors">
-                Get report — $9
+                Get report, $9
               </Link>
             </div>
             <NewsletterSignup />

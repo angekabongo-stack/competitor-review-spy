@@ -18,7 +18,7 @@ export function createSupabaseServerClient() {
               cookieStore.set(name, value, options)
             );
           } catch {
-            // Called from a Server Component — cookie writes are a no-op here;
+            // Called from a Server Component. Cookie writes are a no-op here;
             // the middleware handles session refresh.
           }
         },

@@ -17,7 +17,8 @@ interface Props {
 
 async function getOrFetchAnalysis(
   analysisId: string,
-  record: AnalysisRecord
+  record: AnalysisRecord,
+  reviewReplyOptIn = false,
 ): Promise<{ business: BusinessAnalysis; competitors: BusinessAnalysis[] } | null> {
   // Data already fetched - return from DB
   if (record.business_data && record.competitors_data) {
@@ -62,7 +63,9 @@ async function getOrFetchAnalysis(
     .single();
 
   if (updated) {
-    await sendResultsEmail(record.email, businessData, competitorsData);
+    await sendResultsEmail(record.email, businessData, competitorsData, {
+      reviewReplyOptIn,
+    });
     await enrollBuyerDrip(record.email);
   }
 
@@ -126,7 +129,12 @@ export default async function ResultsPage({ searchParams }: Props) {
     record.status = 'paid';
   }
 
-  const result = await getOrFetchAnalysis(analysisId, record as AnalysisRecord);
+  const result = await getOrFetchAnalysis(
+    analysisId,
+    record as AnalysisRecord,
+    Boolean((record as AnalysisRecord).reviewreply_opt_in) ||
+      session.metadata?.reviewreply_opt_in === 'true',
+  );
 
   if (!result) {
     return (
@@ -194,7 +202,7 @@ export default async function ResultsPage({ searchParams }: Props) {
             Gap Analysis
           </h2>
           <p className="text-cream-muted text-sm mb-5">
-            Where you stand - and what each gap costs you in visibility and revenue.
+            Where you stand against up to 3 competitors on the numbers in this report.
           </p>
           <GapAnalysisCards business={business} competitors={competitors} />
         </section>
@@ -249,18 +257,17 @@ export default async function ResultsPage({ searchParams }: Props) {
               Next step
             </p>
             <h2 className="font-heading text-4xl md:text-5xl text-cream tracking-wide mb-4">
-              Close the gap - automatically
+              Optional help with review replies
             </h2>
             <p className="text-cream-muted text-base leading-relaxed mb-6">
-              The fastest way to keep up with new reviews is to reply while the visit
-              is still fresh. ReviewReplyAI generates personalised, on-brand Google
-              review replies for your business, so you never miss a review again.
+              If you want help answering the reviews in this report, ReviewReply AI is a
+              separate tool that drafts Google review replies. It is not part of this purchase.
             </p>
             <ul className="space-y-2 mb-8">
               {[
-                'AI-written replies that sound like you, not a bot',
-                'Responds within minutes of each new review',
-                'Builds trust and boosts Google local ranking',
+                'Drafts a reply you can read before anything is posted',
+                'You choose whether to use it. Competitor Review Spy does not send ReviewReply AI emails unless you opt in.',
+                'The $9 report itself does not reply to reviews for you',
               ].map((item) => (
                 <li key={item} className="flex items-center gap-3 text-cream-muted text-sm">
                   <span className="text-green-positive">✓</span>

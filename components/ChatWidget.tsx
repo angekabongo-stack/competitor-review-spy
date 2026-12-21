@@ -7,7 +7,7 @@ interface Message {
   content: string;
 }
 
-const GREETING = "Hey! I'm Alex 👋 I can help with your Competitor Review Spy report — how it works, what's included, your account, or anything else. What's on your mind?";
+const GREETING = "Hey! I'm Alex. I can help with your Competitor Review Spy report: how it works, what's included, your account, or anything else. What's on your mind?";
 
 export default function ChatWidget() {
   const [open, setOpen] = useState(false);

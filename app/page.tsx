@@ -3,7 +3,7 @@ import SampleReport from '@/components/SampleReport';
 
 const PAIN_POINTS = [
   'How many more reviews does your top competitor have?',
-  'Are they responding to reviews while you go dark?',
+  'Are they getting more new reviews each month than you?',
   'Is their rating climbing while yours flatlines?',
 ];
 
@@ -47,7 +47,7 @@ export default function HomePage() {
 
           <p className="text-cream-muted text-lg md:text-xl max-w-2xl mx-auto mb-4 leading-relaxed">
             Get a full side-by-side comparison: total reviews, average rating,
-            monthly velocity, and 5-star percentage, for you and up to 3 rivals.
+            monthly velocity, and 5-star percentage, for you and up to 3 competitors.
           </p>
 
           <p className="text-cream-muted text-sm mb-10">
@@ -159,7 +159,7 @@ export default function HomePage() {
             <div className="text-xs text-green-positive font-semibold uppercase tracking-widest mb-2">Next step</div>
             <p className="text-cream font-semibold text-sm mb-1">Gap Analysis + AI Reply CTA</p>
             <p className="text-cream-muted text-xs leading-relaxed">
-              Where each gap costs you visibility and revenue - plus a direct link to automate replies with ReviewReplyAI.
+              Where each gap shows up in the comparison, plus a short action plan for what to do first.
             </p>
           </div>
         </div>
@@ -217,7 +217,7 @@ export default function HomePage() {
             target="_blank" rel="noopener noreferrer"
             className="flex items-center gap-2 bg-bg border border-cream-border hover:border-red-accent/40 rounded-lg px-4 py-2.5 text-cream-muted hover:text-cream text-sm transition-colors"
           >
-            <span>💬</span> ReviewReply AI: respond to reviews in 5 seconds
+            <span>💬</span> ReviewReply AI: draft replies to Google reviews
           </a>
           <a
             href="https://review-request-generator.vercel.app"

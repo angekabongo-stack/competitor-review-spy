@@ -5,8 +5,10 @@ import {
   marketingFooterHtml,
   marketingSendFields,
   personalizeMarketingHtml,
+  personalizeTransactionalHtml,
   replyToEmail,
   resendFromHeader,
+  transactionalFooterHtml,
 } from './email-marketing';
 
 const EMAIL = 'owner@example.com';
@@ -28,11 +30,11 @@ function withEnv(values: Record<string, string | undefined>, run: () => void) {
   }
 }
 
-test('sender display name is Competitor Review Spy and the address is unchanged', () => {
-  assert.equal(SENDER_NAME, 'Competitor Review Spy');
+test('sender display name is Angel at Competitor Review Spy and the address is unchanged', () => {
+  assert.equal(SENDER_NAME, 'Angel at Competitor Review Spy');
   assert.equal(
     resendFromHeader('noreply@competitor-review-spy.com'),
-    'Competitor Review Spy <noreply@competitor-review-spy.com>',
+    'Angel at Competitor Review Spy <noreply@competitor-review-spy.com>',
   );
 });
 
@@ -76,6 +78,14 @@ test('marketing footer includes the mailing address and reply-to when set', () =
       assert.equal(marketingSendFields(EMAIL).reply_to, 'hello@competitor-review-spy.com');
     },
   );
+});
+
+test('transactional footer includes the mailing address when set', () => {
+  withEnv({ BUSINESS_MAILING_ADDRESS: '123 Main Street\nToronto ON' }, () => {
+    const html = personalizeTransactionalHtml(transactionalFooterHtml());
+    assert.match(html, /123 Main Street<br>Toronto ON<br>/);
+    assert.equal(html.includes('Unsubscribe'), false);
+  });
 });
 
 test('an invalid reply-to address is omitted', () => {

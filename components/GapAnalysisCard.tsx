@@ -28,7 +28,7 @@ function buildGapCards(
       title: 'Review Volume Gap',
       insight: `${topComp.name} has ${reviewGap.toLocaleString()} more reviews than you. ${
         monthsToClose && monthsToClose > 0
-          ? `At current pace, you'd need ~${monthsToClose} months to catch up — if they stopped growing today.`
+          ? `At current pace, you'd need about ${monthsToClose} months to catch up if they stopped growing today.`
           : 'They also accumulate reviews faster than you each month.'
       }`,
       severity: reviewGap > 100 ? 'critical' : 'warning',
@@ -51,7 +51,7 @@ function buildGapCards(
   if (ratingGap > 0.1) {
     cards.push({
       title: 'Rating Gap',
-      insight: `${topRatingComp.name} averages ${topRatingComp.avg_rating.toFixed(1)}★ vs your ${business.avg_rating.toFixed(1)}★. A ${ratingGap.toFixed(1)}-star gap can mean ${Math.round(ratingGap * 10)}–${Math.round(ratingGap * 18)}% fewer clicks on your listing.`,
+      insight: `${topRatingComp.name} averages ${topRatingComp.avg_rating.toFixed(1)}★ vs your ${business.avg_rating.toFixed(1)}★. A lower rating is one of the first things a customer sees when they compare listings.`,
       severity: ratingGap > 0.5 ? 'critical' : 'warning',
       metric: `${ratingGap.toFixed(1)}★ behind`,
     });
@@ -79,7 +79,7 @@ function buildGapCards(
   } else {
     cards.push({
       title: '5-Star Conversion',
-      insight: `Your 5-star ratio is competitive. Focus on requesting reviews only from happy customers — quality of timing beats quantity of requests.`,
+      insight: `Your 5-star ratio is competitive. Focus on requesting reviews only from happy customers. Quality of timing beats quantity of requests.`,
       severity: 'good',
       metric: `${business.five_star_rate}% 5-star`,
     });
