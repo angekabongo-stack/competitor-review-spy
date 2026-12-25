@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   SENDER_NAME,
+  emailAccentOnWhite,
   marketingFooterHtml,
   marketingSendFields,
   personalizeMarketingHtml,
@@ -92,4 +93,22 @@ test('an invalid reply-to address is omitted', () => {
   withEnv({ REPLY_TO_EMAIL: 'not-an-email' }, () => {
     assert.equal(replyToEmail(), undefined);
   });
+});
+
+test('email footers use a light divider and muted gray text', () => {
+  const marketing = marketingFooterHtml();
+  const transactional = transactionalFooterHtml();
+  assert.match(marketing, /border-top:1px solid #e5e7eb/);
+  assert.match(marketing, /color:#6b7280/);
+  assert.match(transactional, /border-top:1px solid #e5e7eb/);
+  assert.match(transactional, /color:#6b7280/);
+  assert.equal(marketing.includes('#080808'), false);
+  assert.equal(transactional.includes('#F5F2EB'), false);
+});
+
+test('light score colors are darkened for white email backgrounds', () => {
+  assert.equal(emailAccentOnWhite('#3ECF8E'), '#047857');
+  assert.equal(emailAccentOnWhite('#facc15'), '#a16207');
+  assert.equal(emailAccentOnWhite('#fb923c'), '#c2410c');
+  assert.equal(emailAccentOnWhite('#FF3232'), '#FF3232');
 });

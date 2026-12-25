@@ -42,6 +42,12 @@ test('marketing sequences stay short, sourced, and free of em dashes', () => {
     assert.equal(blob.includes(name), false, name);
   }
   assert.match(BUYERS_SEQUENCE.find((email) => email.day === 2)?.html ?? '', /UNSUBSCRIBE_LINK/);
+  assert.equal(blob.includes('#080808'), false);
+  assert.equal(blob.includes('#f5f2eb'), false);
+  assert.match(BUYERS_SEQUENCE[0]?.html ?? '', /background:#ffffff/);
+  assert.match(LEADS_SEQUENCE[0]?.html ?? '', /background:#ffffff/);
+  assert.match(FACEBOOK_POOL[0]?.html ?? '', /background:#ffffff/);
+  assert.match(BUYERS_SEQUENCE[0]?.html ?? '', /color:#374151/);
   assert.equal(
     BUYERS_SEQUENCE.filter((email) => email.requiresReviewReplyOptIn).every((email) =>
       /reviewreply/i.test(email.html),
