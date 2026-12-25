@@ -124,7 +124,7 @@ export async function unsubscribeMarketing(email: string): Promise<{ ok: boolean
     .ilike('email', pattern);
   const news = await supabase
     .from('newsletter_subscribers')
-    .update({ unsubscribed: true })
+    .update({ unsubscribed_at: new Date().toISOString() })
     .ilike('email', pattern);
 
   if (seq.error) console.warn('email_sequences unsubscribe:', seq.error.message);

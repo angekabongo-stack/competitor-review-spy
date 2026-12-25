@@ -242,21 +242,22 @@ export async function sendResultsEmail(
   competitors: BusinessAnalysis[],
   options?: { firstName?: string | null; reviewReplyOptIn?: boolean },
 ): Promise<void> {
-  try {
-    const firstName = firstNameFallback(options?.firstName, to);
-    const competitorName = competitors[0]?.name ?? 'your competitor';
-    const html = applyMergeFields(
-      resultsEmailHtml(business, competitors, firstName, Boolean(options?.reviewReplyOptIn)),
-      { first_name: firstName, business_name: business.name, competitor_name: competitorName },
-    );
-    await getResend().emails.send({
-      from: resendFromHeader(FROM),
-      to,
-      subject: `Your report is ready: ${sanitizePlain(business.name)} vs ${sanitizePlain(competitorName)}`,
-      html,
-      ...replyToSendFields(),
-    });
-  } catch (err) {
-    console.error('sendResultsEmail error:', err);
+  const firstName = firstNameFallback(options?.firstName, to);
+  const competitorName = competitors[0]?.name ?? 'your competitor';
+  const html = applyMergeFields(
+    resultsEmailHtml(business, competitors, firstName, Boolean(options?.reviewReplyOptIn)),
+    { first_name: firstName, business_name: business.name, competitor_name: competitorName },
+  );
+  const { error } = await getResend().emails.send({
+    from: resendFromHeader(FROM),
+    to,
+    subject: `Your report is ready: ${sanitizePlain(business.name)} vs ${sanitizePlain(competitorName)}`,
+    html,
+    ...replyToSendFields(),
+  });
+  if (error) {
+    const message = error.message || 'Resend rejected the results email';
+    console.error('sendResultsEmail error:', message);
+    throw new Error(message);
   }
 }

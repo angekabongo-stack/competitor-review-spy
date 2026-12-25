@@ -79,7 +79,7 @@ export async function POST(req: NextRequest) {
     const withFlag = await supabase
       .from('newsletter_subscribers')
       .upsert(
-        { email: normalizedEmail, source: resolvedSource, unsubscribed: false },
+        { email: normalizedEmail, source: resolvedSource, unsubscribed_at: null },
         { onConflict: 'email,source' },
       );
     if (withFlag.error) {

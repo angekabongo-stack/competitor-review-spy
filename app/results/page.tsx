@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
-import { sendResultsEmail } from '@/lib/resend';
-import { enrollBuyerDrip, stopSalesEmails } from '@/lib/email-audience';
+import { deliverReportEmailIfNeeded } from '@/lib/report-email';
+import { stopSalesEmails } from '@/lib/email-audience';
 import ComparisonTable from '@/components/ComparisonTable';
 import GapAnalysisCards from '@/components/GapAnalysisCard';
 import HealthScoreCard from '@/components/HealthScoreCard';
@@ -19,57 +19,40 @@ async function getOrFetchAnalysis(
   analysisId: string,
   record: AnalysisRecord,
   reviewReplyOptIn = false,
-): Promise<{ business: BusinessAnalysis; competitors: BusinessAnalysis[] } | null> {
-  // Data already fetched - return from DB
-  if (record.business_data && record.competitors_data) {
-    return {
-      business: record.business_data,
-      competitors: record.competitors_data,
-    };
+): Promise<{ business: BusinessAnalysis; competitors: BusinessAnalysis[]; emailSent: boolean } | null> {
+  let business = record.business_data;
+  let competitors = record.competitors_data ?? [];
+
+  if (!business) {
+    const [businessData, ...competitorDataResults] = await Promise.all([
+      fetchPlaceData(record.business_url),
+      ...record.competitor_urls.map((u) => fetchPlaceData(u)),
+    ]);
+
+    const competitorsData = competitorDataResults.filter(
+      (c): c is BusinessAnalysis => c !== null
+    );
+
+    if (!businessData) return null;
+
+    const supabase = getServiceSupabase();
+
+    await supabase
+      .from('analyses')
+      .update({
+        business_data: businessData,
+        competitors_data: competitorsData,
+        status: 'data_fetched',
+      })
+      .eq('id', analysisId)
+      .in('status', ['paid', 'data_fetched']);
+
+    business = businessData;
+    competitors = competitorsData;
   }
 
-  // Fetch from Google Places
-  const [businessData, ...competitorDataResults] = await Promise.all([
-    fetchPlaceData(record.business_url),
-    ...record.competitor_urls.map((u) => fetchPlaceData(u)),
-  ]);
-
-  const competitorsData = competitorDataResults.filter(
-    (c): c is BusinessAnalysis => c !== null
-  );
-
-  if (!businessData) return null;
-
-  const supabase = getServiceSupabase();
-
-  // Persist to Supabase
-  await supabase
-    .from('analyses')
-    .update({
-      business_data: businessData,
-      competitors_data: competitorsData,
-      status: 'data_fetched',
-    })
-    .eq('id', analysisId)
-    .eq('status', 'paid'); // only update if webhook already marked it paid
-
-  // Send emails (idempotent - webhook may also try, status guard prevents double send)
-  const { data: updated } = await supabase
-    .from('analyses')
-    .update({ status: 'email_sent' })
-    .eq('id', analysisId)
-    .in('status', ['paid', 'data_fetched'])
-    .select('status')
-    .single();
-
-  if (updated) {
-    await sendResultsEmail(record.email, businessData, competitorsData, {
-      reviewReplyOptIn,
-    });
-    await enrollBuyerDrip(record.email);
-  }
-
-  return { business: businessData, competitors: competitorsData };
+  const emailSent = await deliverReportEmailIfNeeded(analysisId, reviewReplyOptIn);
+  return { business, competitors, emailSent };
 }
 
 export default async function ResultsPage({ searchParams }: Props) {
@@ -119,20 +102,27 @@ export default async function ResultsPage({ searchParams }: Props) {
     await stopSalesEmails(record.email);
   }
 
-  // Update stripe_session_id if not yet stored (webhook may still be in flight)
-  if (!record.stripe_session_id) {
+  // Mark paid if the webhook has not landed yet. Stripe already confirmed payment.
+  if (record.status === 'pending_payment' || !record.stripe_session_id) {
     await supabase
       .from('analyses')
       .update({ stripe_session_id: sessionId, status: 'paid' })
       .eq('id', analysisId)
       .eq('status', 'pending_payment');
-    record.status = 'paid';
   }
+
+  const { data: latest } = await supabase
+    .from('analyses')
+    .select('*')
+    .eq('id', analysisId)
+    .single();
+
+  const current = (latest ?? record) as AnalysisRecord;
 
   const result = await getOrFetchAnalysis(
     analysisId,
-    record as AnalysisRecord,
-    Boolean((record as AnalysisRecord).reviewreply_opt_in) ||
+    current,
+    Boolean(current.reviewreply_opt_in) ||
       session.metadata?.reviewreply_opt_in === 'true',
   );
 
@@ -159,7 +149,7 @@ export default async function ResultsPage({ searchParams }: Props) {
     );
   }
 
-  const { business, competitors } = result;
+  const { business, competitors, emailSent } = result;
 
   return (
     <main className="min-h-screen bg-bg">
@@ -169,7 +159,9 @@ export default async function ResultsPage({ searchParams }: Props) {
           <div className="inline-flex items-center gap-2 bg-green-positive/10 border border-green-positive/30 rounded-full px-4 py-1.5 mb-6">
             <span className="w-1.5 h-1.5 rounded-full bg-green-positive" />
             <span className="text-green-positive text-xs font-semibold uppercase tracking-widest">
-              Report Ready - emailed to {record.email}
+              {emailSent
+                ? `Report Ready - emailed to ${record.email}`
+                : 'Report Ready - email delivery will retry'}
             </span>
           </div>
           <h1 className="font-heading text-5xl md:text-6xl text-cream tracking-wide mb-2">

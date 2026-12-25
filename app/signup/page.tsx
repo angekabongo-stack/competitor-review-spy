@@ -4,6 +4,7 @@ import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
 import { authCallbackUrl } from '@/lib/site-url';
+import { pendingReportMetadata } from '@/lib/pending-report';
 
 const INDUSTRIES = [
   'Restaurant / Food & Beverage',
@@ -87,11 +88,19 @@ export default function SignupPage() {
     }
 
     // 1. Create Supabase auth account
+    const pendingReport = pendingReportMetadata({
+      business_url: form.business_url,
+      competitor_1: form.competitor_1,
+      competitor_2: form.competitor_2,
+      competitor_3: form.competitor_3,
+      industry: form.industry,
+    });
+
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email: form.email,
       password: form.password,
       options: {
-        data: { name: form.name },
+        data: { name: form.name, ...pendingReport },
         emailRedirectTo: authCallbackUrl(),
       },
     });
@@ -149,10 +158,10 @@ export default function SignupPage() {
           </h1>
           <p className="text-cream-muted text-base leading-relaxed mb-4">
             We sent a confirmation link to <span className="text-cream">{confirmEmail}</span>.
-            Open it to finish creating your account. You will land on your dashboard.
+            Open it to finish creating your account.
           </p>
           <p className="text-cream-muted text-sm leading-relaxed mb-8">
-            After you confirm, log in and run your $9 report. If you already have an account, log in instead.
+            After you confirm, we will bring back the business and competitor URLs you entered so you can complete the $9 checkout. If you already have an account, log in instead.
           </p>
           <Link
             href="/login"
@@ -173,7 +182,7 @@ export default function SignupPage() {
             Create your account
           </h1>
           <p className="text-cream-muted text-base">
-            Enter your details and competitor URLs below. You&apos;ll pay $9 after. One-time, no subscription.
+            Enter your details and competitor URLs below. Create your account first. If email confirmation is required, you will finish the $9 checkout after you confirm. One-time, no subscription.
           </p>
         </div>
 
@@ -315,10 +324,7 @@ export default function SignupPage() {
                 Setting up your account…
               </>
             ) : (
-              <>
-                Create account & pay
-                <span className="bg-white/20 rounded px-2.5 py-0.5 text-base font-body font-bold">$9</span>
-              </>
+              <>Create account</>
             )}
           </button>
 

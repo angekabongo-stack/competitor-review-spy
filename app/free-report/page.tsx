@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 
 type Step = 'input' | 'loading' | 'teaser' | 'done';
@@ -43,6 +44,15 @@ function ScoreBar({ score, color }: { score: number; color: string }) {
 }
 
 export default function FreeReportPage() {
+  return (
+    <Suspense>
+      <FreeReportForm />
+    </Suspense>
+  );
+}
+
+function FreeReportForm() {
+  const searchParams = useSearchParams();
   const [step, setStep]         = useState<Step>('input');
   const [url, setUrl]           = useState('');
   const [urlError, setUrlError] = useState('');
@@ -50,6 +60,11 @@ export default function FreeReportPage() {
   const [email, setEmail]       = useState('');
   const [emailError, setEmailError]   = useState('');
   const [emailLoading, setEmailLoading] = useState(false);
+
+  useEffect(() => {
+    const emailParam = searchParams.get('email');
+    if (emailParam) setEmail(emailParam);
+  }, [searchParams]);
 
   async function handleUrlSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -92,7 +107,7 @@ export default function FreeReportPage() {
     setEmailLoading(true);
 
     try {
-      await fetch('/api/leads/free-report', {
+      const res = await fetch('/api/leads/free-report', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -108,13 +123,23 @@ export default function FreeReportPage() {
         }),
       });
 
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setEmailError(
+          typeof data.error === 'string' && data.error
+            ? data.error
+            : 'We could not send your breakdown. Please try again.',
+        );
+        return;
+      }
+
       if (typeof window !== 'undefined' && (window as any).fbq) {
         (window as any).fbq('track', 'Lead');
       }
 
       setStep('done');
     } catch {
-      setEmailError('Something went wrong - please try again.');
+      setEmailError('Something went wrong. Please try again.');
     } finally {
       setEmailLoading(false);
     }
