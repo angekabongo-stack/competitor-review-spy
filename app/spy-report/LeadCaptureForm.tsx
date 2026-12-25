@@ -5,20 +5,29 @@ export default function LeadCaptureForm() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email || status === 'loading') return;
     setStatus('loading');
 
-    // Fire welcome email in background, non-blocking
-    fetch('/api/newsletter/subscribe', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, source: 'fb-ad' }),
-    }).catch(() => {});
+    try {
+      const res = await fetch('/api/newsletter/subscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, source: 'fb-ad' }),
+      });
+      if (!res.ok) {
+        setStatus('error');
+        return;
+      }
+    } catch {
+      setStatus('error');
+      return;
+    }
 
-    // Hard redirect so email is pre-filled on the report page
-    window.location.href = `/analyze?email=${encodeURIComponent(email)}`;
+    // Free preview lives on /free-report. Wait for subscribe so the browser
+    // does not cancel the lead, welcome email, or drip enrollment.
+    window.location.href = `/free-report?email=${encodeURIComponent(email)}`;
   }
 
   return (

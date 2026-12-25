@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextRequest, NextResponse } from 'next/server';
 import type { EmailOtpType } from '@supabase/supabase-js';
+import { analyzePathFromPending, pendingReportFromMetadata } from '@/lib/pending-report';
 
 const OTP_TYPES = new Set<EmailOtpType>([
   'signup',
@@ -30,7 +31,8 @@ function successPath(url: URL): string {
  * Confirms a signup and starts a session.
  * PKCE links arrive with ?code= and use exchangeCodeForSession.
  * Email templates that pass token_hash use verifyOtp.
- * Success goes to the dashboard. Failure goes to a plain error page.
+ * Success goes to the dashboard, or to /analyze with saved report URLs.
+ * Failure goes to a plain error page.
  */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
@@ -44,7 +46,7 @@ export async function GET(request: NextRequest) {
     return errorRedirect(request);
   }
 
-  const response = NextResponse.redirect(new URL(successPath(url), request.url));
+  const pendingCookies: { name: string; value: string; options?: Record<string, unknown> }[] = [];
 
   const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
@@ -52,24 +54,39 @@ export async function GET(request: NextRequest) {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet) {
-        cookiesToSet.forEach(({ name, value, options }) => {
-          response.cookies.set(name, value, options);
-        });
+        pendingCookies.push(...cookiesToSet);
       },
     },
   });
 
+  let authed = false;
+
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return response;
-    console.error('auth callback exchangeCodeForSession failed');
+    if (!error) authed = true;
+    else console.error('auth callback exchangeCodeForSession failed');
   }
 
-  if (tokenHash && isEmailOtpType(type)) {
+  if (!authed && tokenHash && isEmailOtpType(type)) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error) return response;
-    console.error('auth callback verifyOtp failed');
+    if (!error) authed = true;
+    else console.error('auth callback verifyOtp failed');
   }
 
-  return errorRedirect(request);
+  if (!authed) return errorRedirect(request);
+
+  let dest = successPath(url);
+  if (dest === '/dashboard') {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    const pending = pendingReportFromMetadata(user?.user_metadata);
+    if (pending) dest = analyzePathFromPending(pending, user?.email);
+  }
+
+  const response = NextResponse.redirect(new URL(dest, request.url));
+  pendingCookies.forEach(({ name, value, options }) => {
+    response.cookies.set(name, value, options);
+  });
+  return response;
 }

@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
-import { sendResultsEmail } from '@/lib/resend';
-import { enrollBuyerDrip, stopSalesEmails } from '@/lib/email-audience';
+import { deliverReportEmailIfNeeded } from '@/lib/report-email';
+import { stopSalesEmails } from '@/lib/email-audience';
+import type { AnalysisRecord } from '@/lib/types';
 
 export async function POST(req: NextRequest) {
   const body = await req.text();
@@ -36,61 +37,99 @@ export async function POST(req: NextRequest) {
 
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object;
-    const analysisId = session.metadata?.analysis_id;
-    if (!analysisId) return NextResponse.json({ received: true });
-
-    // Mark as paid
-    const { data: record, error } = await supabase
-      .from('analyses')
-      .update({ status: 'paid', stripe_session_id: session.id })
-      .eq('id', analysisId)
-      .eq('status', 'pending_payment') // atomic guard - only update once
-      .select()
-      .single();
-
-    if (error || !record) {
-      // Already processed or error; skip silently
+    if (session.payment_status !== 'paid') {
       return NextResponse.json({ received: true });
     }
 
-    // Fetch Google Places data
-    const [businessData, ...competitorsData] = await Promise.all([
-      fetchPlaceData(record.business_url),
-      ...record.competitor_urls.map((u: string) => fetchPlaceData(u)),
-    ]);
+    const analysisId = session.metadata?.analysis_id;
+    if (!analysisId) return NextResponse.json({ received: true });
 
-    const filteredCompetitors = competitorsData.filter(Boolean);
-
-    await supabase
+    const { data: existing, error: loadError } = await supabase
       .from('analyses')
-      .update({
-        business_data: businessData,
-        competitors_data: filteredCompetitors,
-        status: 'data_fetched',
-      })
-      .eq('id', analysisId);
+      .select('*')
+      .eq('id', analysisId)
+      .single();
 
-    if (businessData) {
-      const userName: string | undefined = record.user_id
-        ? (await supabase.auth.admin.getUserById(record.user_id))
-            .data?.user?.user_metadata?.name
-        : undefined;
-
-      await sendResultsEmail(record.email, businessData, filteredCompetitors, {
-        firstName: userName,
-        reviewReplyOptIn:
-          Boolean(record.reviewreply_opt_in) || session.metadata?.reviewreply_opt_in === 'true',
-      });
-
-      await supabase
-        .from('analyses')
-        .update({ status: 'email_sent' })
-        .eq('id', analysisId);
+    if (loadError || !existing) {
+      console.error('Webhook analysis lookup failed');
+      return NextResponse.json({ error: 'Analysis not found' }, { status: 500 });
     }
 
-    // Buyers leave sales sequences. The buyers drip (including the day-2 follow-up) still runs.
-    await stopSalesEmails(record.email);
-    await enrollBuyerDrip(record.email);
+    let record = existing as AnalysisRecord;
+
+    if (record.status === 'pending_payment') {
+      const { data: paid, error } = await supabase
+        .from('analyses')
+        .update({ status: 'paid', stripe_session_id: session.id })
+        .eq('id', analysisId)
+        .eq('status', 'pending_payment')
+        .select()
+        .single();
+
+      if (error || !paid) {
+        const { data: reloaded } = await supabase
+          .from('analyses')
+          .select('*')
+          .eq('id', analysisId)
+          .single();
+        if (!reloaded) {
+          return NextResponse.json({ error: 'Could not mark analysis paid' }, { status: 500 });
+        }
+        record = reloaded as AnalysisRecord;
+      } else {
+        record = paid as AnalysisRecord;
+      }
+    } else if (!record.stripe_session_id) {
+      await supabase
+        .from('analyses')
+        .update({ stripe_session_id: session.id })
+        .eq('id', analysisId);
+      record.stripe_session_id = session.id;
+    }
+
+    if (record.status === 'email_sent') {
+      return NextResponse.json({ received: true });
+    }
+
+    if (!record.business_data) {
+      const [businessData, ...competitorsData] = await Promise.all([
+        fetchPlaceData(record.business_url),
+        ...record.competitor_urls.map((u: string) => fetchPlaceData(u)),
+      ]);
+
+      const filteredCompetitors = competitorsData.filter(Boolean);
+
+      if (!businessData) {
+        console.error('Webhook could not fetch business data');
+        return NextResponse.json({ error: 'Business data unavailable' }, { status: 500 });
+      }
+
+      const { error: dataError } = await supabase
+        .from('analyses')
+        .update({
+          business_data: businessData,
+          competitors_data: filteredCompetitors,
+          status: 'data_fetched',
+        })
+        .eq('id', analysisId)
+        .in('status', ['paid', 'data_fetched']);
+
+      if (dataError) {
+        console.error('Webhook data persist failed:', dataError.message);
+        return NextResponse.json({ error: 'Could not save analysis data' }, { status: 500 });
+      }
+    }
+
+    if (record.email) {
+      await stopSalesEmails(record.email);
+    }
+
+    const reviewReplyOptIn =
+      Boolean(record.reviewreply_opt_in) || session.metadata?.reviewreply_opt_in === 'true';
+    const emailed = await deliverReportEmailIfNeeded(analysisId, reviewReplyOptIn);
+    if (!emailed) {
+      return NextResponse.json({ error: 'Report email was not sent' }, { status: 500 });
+    }
   }
 
   return NextResponse.json({ received: true });

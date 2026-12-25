@@ -13,25 +13,45 @@ export default async function DashboardPage() {
 
   const name: string = user.user_metadata?.name || user.email?.split('@')[0] || 'there';
 
-  // Prefer user_id. If that column is not on the table yet, match the account email.
+  // Match signed-in purchases by user_id, and also match logged-out purchases by email.
   const columns = 'id, created_at, industry, status, business_data, business_url, stripe_session_id';
   const db = getServiceSupabase();
-  let { data: analyses, error: listError } = await db
+  const { data: byUserId, error: listError } = await db
     .from('analyses')
     .select(columns)
     .eq('user_id', user.id)
     .neq('status', 'pending_payment')
     .order('created_at', { ascending: false });
 
-  if (listError && user.email) {
-    console.warn('dashboard user_id query failed, falling back to email:', listError.message);
-    const fallback = await db
+  if (listError) {
+    console.warn('dashboard user_id query failed:', listError.message);
+  }
+
+  const analyses = [...(byUserId ?? [])];
+
+  // Logged-out checkouts store email with a null user_id. Also look those up
+  // when the user_id query errors or returns no rows, and merge any extras.
+  if (user.email) {
+    const byEmail = await db
       .from('analyses')
       .select(columns)
-      .eq('email', user.email)
+      .eq('email', user.email.trim().toLowerCase())
       .neq('status', 'pending_payment')
       .order('created_at', { ascending: false });
-    analyses = fallback.data;
+    if (byEmail.error) {
+      console.warn('dashboard email query failed:', byEmail.error.message);
+    } else {
+      const seen = new Set(analyses.map((row) => row.id));
+      for (const row of byEmail.data ?? []) {
+        if (!seen.has(row.id)) {
+          analyses.push(row);
+          seen.add(row.id);
+        }
+      }
+      analyses.sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+      );
+    }
   }
 
   const reportsUsed = analyses?.length ?? 0;

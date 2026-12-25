@@ -65,12 +65,23 @@ function AnalyzeForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  // Pre-fill email + business_url from free-report or spy-report redirect
+  // Pre-fill from free-report, spy-report, or signup confirmation redirects
   useEffect(() => {
     const emailParam       = searchParams.get('email');
     const businessUrlParam = searchParams.get('business_url');
-    if (emailParam)       setForm((prev) => ({ ...prev, email: emailParam }));
-    if (businessUrlParam) setForm((prev) => ({ ...prev, business_url: businessUrlParam }));
+    const competitor1      = searchParams.get('competitor_1');
+    const competitor2      = searchParams.get('competitor_2');
+    const competitor3      = searchParams.get('competitor_3');
+    const industryParam    = searchParams.get('industry');
+    setForm((prev) => ({
+      ...prev,
+      email: emailParam || prev.email,
+      business_url: businessUrlParam || prev.business_url,
+      competitor_1: competitor1 || prev.competitor_1,
+      competitor_2: competitor2 || prev.competitor_2,
+      competitor_3: competitor3 || prev.competitor_3,
+      industry: industryParam || prev.industry,
+    }));
   }, [searchParams]);
 
   function update(field: keyof FormState) {
