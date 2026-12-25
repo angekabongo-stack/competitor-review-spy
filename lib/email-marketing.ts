@@ -27,8 +27,8 @@ function mailingAddressHtml(): string {
 
 export function marketingFooterHtml(): string {
   return `
-  <div style="margin-top:40px;padding-top:20px;border-top:1px solid rgba(245,242,235,0.1)">
-    <p style="color:rgba(245,242,235,0.45);font-size:12px;line-height:1.7;margin:0">
+  <div style="margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb">
+    <p style="color:#6b7280;font-size:12px;line-height:1.7;margin:0">
       ${BRAND_NAME}<br>
       ${mailingAddressHtml()}${UNSUBSCRIBE_LINK}
     </p>
@@ -37,13 +37,27 @@ export function marketingFooterHtml(): string {
 
 export function transactionalFooterHtml(): string {
   return `
-  <div style="margin-top:40px;padding-top:20px;border-top:1px solid rgba(245,242,235,0.1)">
-    <p style="color:rgba(245,242,235,0.45);font-size:12px;line-height:1.7;margin:0">
+  <div style="margin-top:40px;padding-top:20px;border-top:1px solid #e5e7eb">
+    <p style="color:#6b7280;font-size:12px;line-height:1.7;margin:0">
       ${BRAND_NAME}<br>
       ${mailingAddressHtml()}
       Questions? Reply to this email or write to support@competitor-review-spy.com.
     </p>
   </div>`;
+}
+
+/** Darken light score colors so they stay readable on a white email background. */
+export function emailAccentOnWhite(hex: string): string {
+  switch (hex.toLowerCase()) {
+    case '#3ecf8e':
+      return '#047857';
+    case '#facc15':
+      return '#a16207';
+    case '#fb923c':
+      return '#c2410c';
+    default:
+      return hex;
+  }
 }
 
 function addressHtmlFromEnv(): string {
@@ -59,7 +73,7 @@ function addressHtmlFromEnv(): string {
 export function personalizeMarketingHtml(html: string, email: string): string {
   const page = unsubscribePageUrl(email);
   const link = page
-    ? `<a href="${escapeHtml(page)}" style="color:#FF3232;text-decoration:underline">Unsubscribe</a>`
+    ? `<a href="${escapeHtml(page)}" style="color:#b91c1c;text-decoration:underline">Unsubscribe</a>`
     : 'To stop these emails, contact support@competitor-review-spy.com.';
   return html.split(UNSUBSCRIBE_LINK).join(link).split(MAILING_ADDRESS).join(addressHtmlFromEnv());
 }
