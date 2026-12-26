@@ -4,7 +4,7 @@ import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
-import { authCallbackUrl } from '@/lib/site-url';
+import { authConfirmUrl } from '@/lib/site-url';
 
 function isValidEmail(val: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
@@ -70,7 +70,7 @@ export default function LoginPage() {
       const { error: resendError } = await supabase.auth.resend({
         type: 'signup',
         email,
-        options: { emailRedirectTo: authCallbackUrl() },
+        options: { emailRedirectTo: authConfirmUrl() },
       });
       setResendNote(
         resendError

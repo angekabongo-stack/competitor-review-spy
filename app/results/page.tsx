@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
+import { placeIdsFromMetadata } from '@/lib/place-lookup';
 import { deliverReportEmailIfNeeded } from '@/lib/report-email';
 import { stopSalesEmails } from '@/lib/email-audience';
 import ComparisonTable from '@/components/ComparisonTable';
@@ -19,14 +20,24 @@ async function getOrFetchAnalysis(
   analysisId: string,
   record: AnalysisRecord,
   reviewReplyOptIn = false,
+  metadata?: Record<string, string> | null,
 ): Promise<{ business: BusinessAnalysis; competitors: BusinessAnalysis[]; emailSent: boolean } | null> {
   let business = record.business_data;
   let competitors = record.competitors_data ?? [];
 
   if (!business) {
+    const lookup = placeIdsFromMetadata(metadata);
     const [businessData, ...competitorDataResults] = await Promise.all([
-      fetchPlaceData(record.business_url),
-      ...record.competitor_urls.map((u) => fetchPlaceData(u)),
+      fetchPlaceData(record.business_url, {
+        placeId: lookup.businessPlaceId,
+        city: lookup.city,
+      }),
+      ...record.competitor_urls.map((u, index) =>
+        fetchPlaceData(u, {
+          placeId: lookup.competitorPlaceIds[index],
+          city: lookup.city,
+        }),
+      ),
     ]);
 
     const competitorsData = competitorDataResults.filter(
@@ -124,6 +135,7 @@ export default async function ResultsPage({ searchParams }: Props) {
     current,
     Boolean(current.reviewreply_opt_in) ||
       session.metadata?.reviewreply_opt_in === 'true',
+    session.metadata,
   );
 
   if (!result) {

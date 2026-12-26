@@ -3,6 +3,8 @@
 import { useState, FormEvent, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import PlaceAutocomplete, { type SelectedPlace } from '@/components/PlaceAutocomplete';
+import { placeIdMapsUrl } from '@/lib/google-places';
 
 const INDUSTRIES = [
   'Restaurant / Food & Beverage',
@@ -20,6 +22,7 @@ const INDUSTRIES = [
 ];
 
 interface FormState {
+  city: string;
   business_url: string;
   competitor_1: string;
   competitor_2: string;
@@ -29,6 +32,7 @@ interface FormState {
 }
 
 const EMPTY: FormState = {
+  city: '',
   business_url: '',
   competitor_1: '',
   competitor_2: '',
@@ -37,17 +41,13 @@ const EMPTY: FormState = {
   email: '',
 };
 
-function isValidUrl(val: string) {
-  try {
-    new URL(val);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 function isValidEmail(val: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+}
+
+function lookupValue(text: string, selected: SelectedPlace | null): string {
+  if (selected) return placeIdMapsUrl(selected.placeId);
+  return text.trim();
 }
 
 export default function AnalyzePage() {
@@ -61,6 +61,12 @@ export default function AnalyzePage() {
 function AnalyzeForm() {
   const searchParams = useSearchParams();
   const [form, setForm] = useState<FormState>(EMPTY);
+  const [businessPlace, setBusinessPlace] = useState<SelectedPlace | null>(null);
+  const [competitorPlaces, setCompetitorPlaces] = useState<(SelectedPlace | null)[]>([
+    null,
+    null,
+    null,
+  ]);
   const [reviewReplyOptIn, setReviewReplyOptIn] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -73,9 +79,11 @@ function AnalyzeForm() {
     const competitor2      = searchParams.get('competitor_2');
     const competitor3      = searchParams.get('competitor_3');
     const industryParam    = searchParams.get('industry');
+    const cityParam        = searchParams.get('city');
     setForm((prev) => ({
       ...prev,
       email: emailParam || prev.email,
+      city: cityParam || prev.city,
       business_url: businessUrlParam || prev.business_url,
       competitor_1: competitor1 || prev.competitor_1,
       competitor_2: competitor2 || prev.competitor_2,
@@ -91,24 +99,33 @@ function AnalyzeForm() {
     };
   }
 
+  function setCompetitorValue(index: number, value: string) {
+    const field = (`competitor_${index + 1}` as 'competitor_1' | 'competitor_2' | 'competitor_3');
+    setForm((prev) => ({ ...prev, [field]: value }));
+    setCompetitorPlaces((prev) => {
+      const next = [...prev];
+      next[index] = null;
+      return next;
+    });
+    setError('');
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
 
-    // Validate
-    if (!isValidUrl(form.business_url)) {
-      setError('Please enter a valid Google Business URL for your business.');
+    const businessValue = lookupValue(form.business_url, businessPlace);
+    const competitorValues = [
+      lookupValue(form.competitor_1, competitorPlaces[0]),
+      lookupValue(form.competitor_2, competitorPlaces[1]),
+      lookupValue(form.competitor_3, competitorPlaces[2]),
+    ];
+
+    if (businessValue.length < 2) {
+      setError('Please enter your business name and pick the matching Google listing.');
       return;
     }
-    if (!isValidUrl(form.competitor_1)) {
-      setError('Please enter a valid URL for Competitor 1.');
-      return;
-    }
-    if (form.competitor_2 && !isValidUrl(form.competitor_2)) {
-      setError('Competitor 2 URL is invalid. Leave it blank or fix the URL.');
-      return;
-    }
-    if (form.competitor_3 && !isValidUrl(form.competitor_3)) {
-      setError('Competitor 3 URL is invalid. Leave it blank or fix the URL.');
+    if (competitorValues[0].length < 2) {
+      setError('Please enter Competitor 1 and pick the matching Google listing.');
       return;
     }
     if (!form.industry) {
@@ -120,9 +137,12 @@ function AnalyzeForm() {
       return;
     }
 
-    const competitor_urls = [form.competitor_1, form.competitor_2, form.competitor_3].filter(
-      Boolean
-    );
+    const competitor_urls = competitorValues.filter((value) => value.length >= 2);
+    const competitorPlaceIds = [
+      competitorPlaces[0]?.placeId ?? '',
+      competitorPlaces[1]?.placeId ?? '',
+      competitorPlaces[2]?.placeId ?? '',
+    ].slice(0, competitor_urls.length);
 
     setLoading(true);
     try {
@@ -130,11 +150,14 @@ function AnalyzeForm() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          business_url: form.business_url,
+          business_url: businessValue,
           competitor_urls,
           industry: form.industry,
           email: form.email,
           reviewreply_opt_in: reviewReplyOptIn,
+          city: form.city.trim(),
+          businessPlaceId: businessPlace?.placeId ?? '',
+          competitorPlaceIds,
         }),
       });
 
@@ -159,69 +182,101 @@ function AnalyzeForm() {
 
   return (
     <main className="min-h-screen bg-bg">
-      <div className="max-w-2xl mx-auto px-6 py-16">
+      <div className="max-w-2xl mx-auto px-6 py-16 pb-28">
         <div className="mb-10">
           <h1 className="font-heading text-5xl md:text-6xl text-cream tracking-wide mb-3">
-            Enter your URLs
+            Find your listings
           </h1>
           <p className="text-cream-muted text-base">
-            Paste the Google Maps / Google Business URLs below. You can add up to 3 competitors.
-            We&apos;ll pull live review data and generate your report after payment.
+            Search your business and up to 3 competitors, then pick the exact Google listing.
+            We pull live review data and generate your report after payment.
           </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-6">
-          {/* Your business */}
           <div>
             <label className="block text-sm font-semibold text-cream mb-2">
-              Your Google Business URL{' '}
-              <span className="text-red-accent">*</span>
+              City or area
             </label>
             <input
-              type="url"
-              placeholder="https://www.google.com/maps/place/your-business/..."
-              value={form.business_url}
-              onChange={update('business_url')}
-              required
+              type="text"
+              placeholder="Whitby, ON"
+              value={form.city}
+              onChange={update('city')}
               className="w-full bg-cream-faint border border-cream-border rounded-lg px-4 py-3 text-cream placeholder:text-cream-muted focus:outline-none focus:border-red-accent transition-colors text-sm"
             />
             <p className="text-cream-muted text-xs mt-1">
-              Tip: search your business on Google Maps and copy the URL from the browser bar.
+              Adding a city keeps Google results close to the right storefront.
             </p>
           </div>
 
-          {/* Competitors */}
+          <PlaceAutocomplete
+            label="Your business"
+            required
+            value={form.business_url}
+            city={form.city}
+            selected={businessPlace}
+            placeholder="Whitby Dental Care"
+            onValueChange={(value) => {
+              setForm((prev) => ({ ...prev, business_url: value }));
+              setBusinessPlace(null);
+              setError('');
+            }}
+            onSelect={(place) => {
+              setBusinessPlace(place);
+              setForm((prev) => ({ ...prev, business_url: place.name }));
+              setError('');
+            }}
+            onClear={() => {
+              setBusinessPlace(null);
+              setForm((prev) => ({ ...prev, business_url: '' }));
+            }}
+          />
+
           <div className="border border-cream-border rounded-xl p-5 space-y-4">
             <h2 className="font-semibold text-cream text-sm uppercase tracking-widest">
               Competitors <span className="text-red-accent">*</span>
             </h2>
 
             {[
-              { field: 'competitor_1' as const, label: 'Competitor 1', required: true },
-              { field: 'competitor_2' as const, label: 'Competitor 2', required: false },
-              { field: 'competitor_3' as const, label: 'Competitor 3', required: false },
-            ].map(({ field, label, required }) => (
-              <div key={field}>
-                <label className="block text-sm text-cream-muted mb-1.5">
-                  {label}{' '}
-                  {required ? (
-                    <span className="text-red-accent">*</span>
-                  ) : (
-                    <span className="text-cream-muted">(optional)</span>
-                  )}
-                </label>
-                <input
-                  type="url"
-                  placeholder="https://www.google.com/maps/place/competitor/..."
+              { index: 0, label: 'Competitor 1', required: true },
+              { index: 1, label: 'Competitor 2', required: false },
+              { index: 2, label: 'Competitor 3', required: false },
+            ].map(({ index, label, required }) => {
+              const field = (`competitor_${index + 1}` as 'competitor_1' | 'competitor_2' | 'competitor_3');
+              return (
+                <PlaceAutocomplete
+                  key={field}
+                  label={label}
+                  required={required}
+                  optional={!required}
                   value={form[field]}
-                  onChange={update(field)}
-                  className="w-full bg-cream-faint border border-cream-border rounded-lg px-4 py-3 text-cream placeholder:text-cream-muted focus:outline-none focus:border-red-accent transition-colors text-sm"
+                  city={form.city}
+                  selected={competitorPlaces[index]}
+                  placeholder="Competitor business name"
+                  onValueChange={(value) => setCompetitorValue(index, value)}
+                  onSelect={(place) => {
+                    setCompetitorPlaces((prev) => {
+                      const next = [...prev];
+                      next[index] = place;
+                      return next;
+                    });
+                    setForm((prev) => ({ ...prev, [field]: place.name }));
+                    setError('');
+                  }}
+                  onClear={() => {
+                    setCompetitorPlaces((prev) => {
+                      const next = [...prev];
+                      next[index] = null;
+                      return next;
+                    });
+                    setForm((prev) => ({ ...prev, [field]: '' }));
+                  }}
                 />
-              </div>
-            ))}
+              );
+            })}
           </div>
 
-          {/* Industry */}
           <div>
             <label className="block text-sm font-semibold text-cream mb-2">
               Industry <span className="text-red-accent">*</span>
@@ -242,7 +297,6 @@ function AnalyzeForm() {
             </select>
           </div>
 
-          {/* Email */}
           <div>
             <label className="block text-sm font-semibold text-cream mb-2">
               Your email <span className="text-red-accent">*</span>
@@ -273,14 +327,12 @@ function AnalyzeForm() {
             </span>
           </label>
 
-          {/* Error */}
           {error && (
             <div className="bg-red-accent/10 border border-red-accent/40 rounded-lg px-4 py-3">
               <p className="text-red-accent text-sm">{error}</p>
             </div>
           )}
 
-          {/* Submit */}
           <button
             type="submit"
             disabled={loading}

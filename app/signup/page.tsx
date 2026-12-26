@@ -3,7 +3,7 @@
 import { useState, FormEvent } from 'react';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
-import { authCallbackUrl } from '@/lib/site-url';
+import { authConfirmUrl } from '@/lib/site-url';
 import { pendingReportMetadata } from '@/lib/pending-report';
 
 const INDUSTRIES = [
@@ -101,7 +101,7 @@ export default function SignupPage() {
       password: form.password,
       options: {
         data: { name: form.name, ...pendingReport },
-        emailRedirectTo: authCallbackUrl(),
+        emailRedirectTo: authConfirmUrl(),
       },
     });
 

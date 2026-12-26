@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getStripe } from '@/lib/stripe';
 import { getServiceSupabase } from '@/lib/supabase';
 import { fetchPlaceData } from '@/lib/google-places';
+import { placeIdsFromMetadata } from '@/lib/place-lookup';
 import { deliverReportEmailIfNeeded } from '@/lib/report-email';
 import { stopSalesEmails } from '@/lib/email-audience';
 import type { AnalysisRecord } from '@/lib/types';
@@ -92,9 +93,18 @@ export async function POST(req: NextRequest) {
     }
 
     if (!record.business_data) {
+      const lookup = placeIdsFromMetadata(session.metadata);
       const [businessData, ...competitorsData] = await Promise.all([
-        fetchPlaceData(record.business_url),
-        ...record.competitor_urls.map((u: string) => fetchPlaceData(u)),
+        fetchPlaceData(record.business_url, {
+          placeId: lookup.businessPlaceId,
+          city: lookup.city,
+        }),
+        ...record.competitor_urls.map((u: string, index: number) =>
+          fetchPlaceData(u, {
+            placeId: lookup.competitorPlaceIds[index],
+            city: lookup.city,
+          }),
+        ),
       ]);
 
       const filteredCompetitors = competitorsData.filter(Boolean);

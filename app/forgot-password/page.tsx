@@ -3,7 +3,7 @@
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
 import { createSupabaseBrowserClient } from '@/lib/supabase-browser';
-import { authCallbackUrl } from '@/lib/site-url';
+import { authConfirmUrl } from '@/lib/site-url';
 
 function isValidEmail(val: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
@@ -28,7 +28,7 @@ export default function ForgotPasswordPage() {
     try {
       const supabase = createSupabaseBrowserClient();
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: authCallbackUrl('/reset-password'),
+        redirectTo: authConfirmUrl('/reset-password'),
       });
 
       if (resetError && /rate/i.test(resetError.message)) {
