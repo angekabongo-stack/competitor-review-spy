@@ -55,7 +55,6 @@ export default async function DashboardPage() {
   }
 
   const reportsUsed = analyses?.length ?? 0;
-  const plan = 'Starter';
 
   return (
     <main className="min-h-screen bg-bg">
@@ -77,19 +76,10 @@ export default async function DashboardPage() {
         </div>
 
         {/* Stats row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
             <p className="text-cream-muted text-xs uppercase tracking-widest mb-1">Reports run</p>
             <p className="font-heading text-4xl text-cream">{reportsUsed}</p>
-          </div>
-
-          <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
-            <p className="text-cream-muted text-xs uppercase tracking-widest mb-1">Plan</p>
-            <div className="flex items-center gap-2 mt-1">
-              <span className="bg-red-accent/20 text-red-accent text-xs font-semibold px-2.5 py-1 rounded-full uppercase tracking-wider">
-                {plan}
-              </span>
-            </div>
           </div>
 
           <div className="bg-cream-faint border border-cream-border rounded-xl p-5">
