@@ -14,11 +14,24 @@ export function publicSiteOrigin(): string {
 
 const RESET_PATH = '/reset-password';
 
-export function authCallbackUrl(nextPath?: string): string {
+function withOrigin(path: string): string {
   const origin = publicSiteOrigin();
+  return origin ? `${origin}${path}` : path;
+}
+
+/** Scanner-safe confirmation landing page. GET must not consume the token. */
+export function authConfirmUrl(nextPath?: string): string {
+  const path =
+    nextPath === RESET_PATH
+      ? `/auth/confirm?next=${encodeURIComponent(RESET_PATH)}`
+      : '/auth/confirm';
+  return withOrigin(path);
+}
+
+export function authCallbackUrl(nextPath?: string): string {
   const path =
     nextPath === RESET_PATH
       ? `/auth/callback?next=${encodeURIComponent(RESET_PATH)}`
       : '/auth/callback';
-  return origin ? `${origin}${path}` : path;
+  return withOrigin(path);
 }

@@ -4,7 +4,8 @@ import { getServiceSupabase } from '@/lib/supabase';
 import { createSupabaseServerClient } from '@/lib/supabase-server';
 import { addContactToList } from '@/lib/brevo';
 import type { CheckoutPayload } from '@/lib/types';
-import { isEmail, isHttpUrl, safeAppBaseUrl, sanitizePlain } from '@/lib/security';
+import { isEmail, safeAppBaseUrl, sanitizePlain } from '@/lib/security';
+import { isBusinessLookupValue, normalizePlaceId } from '@/lib/google-places';
 import { clientIp, rateLimit, rateLimitResponse } from '@/lib/rate-limit';
 
 const BREVO_LEADS_LIST_ID = 3;
@@ -35,12 +36,18 @@ export async function POST(req: NextRequest) {
       ? body.competitor_urls.map((url) => String(url).trim()).filter(Boolean).slice(0, 3)
       : [];
 
-    if (!isHttpUrl(business_url) || !isEmail(email) || competitor_urls.length === 0) {
+    if (!isBusinessLookupValue(business_url) || !isEmail(email) || competitor_urls.length === 0) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
-    if (competitor_urls.some((url) => !isHttpUrl(url))) {
-      return NextResponse.json({ error: 'Competitor URLs must be valid http(s) links' }, { status: 400 });
+    if (competitor_urls.some((url) => !isBusinessLookupValue(url))) {
+      return NextResponse.json({ error: 'Each competitor needs a business name or Google listing' }, { status: 400 });
     }
+
+    const city = sanitizePlain(body.city ?? '', 80);
+    const businessPlaceId = normalizePlaceId(body.businessPlaceId) ?? '';
+    const competitorPlaceIds = Array.isArray(body.competitorPlaceIds)
+      ? body.competitorPlaceIds.map((id) => normalizePlaceId(String(id)) ?? '').slice(0, 3)
+      : [];
 
     const liveKeyOnPreview = previewLiveCheckoutError();
     if (liveKeyOnPreview) {
@@ -116,6 +123,9 @@ export async function POST(req: NextRequest) {
       metadata: {
         analysis_id: record.id,
         reviewreply_opt_in: reviewreply_opt_in ? 'true' : 'false',
+        city,
+        business_place_id: businessPlaceId,
+        competitor_place_ids: JSON.stringify(competitorPlaceIds),
       },
       customer_email: email,
       success_url: `${baseUrl}/success?session_id={CHECKOUT_SESSION_ID}`,

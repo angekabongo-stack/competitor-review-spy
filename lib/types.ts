@@ -42,6 +42,9 @@ export interface CheckoutPayload {
   industry: string;
   email: string;
   reviewreply_opt_in?: boolean;
+  city?: string;
+  businessPlaceId?: string;
+  competitorPlaceIds?: string[];
 }
 
 export interface GapMetric {
