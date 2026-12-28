@@ -2,7 +2,7 @@ import { escapeHtml, isEmail } from './security';
 import { unsubscribeOneClickUrl, unsubscribePageUrl } from './unsubscribe-token';
 
 export const BRAND_NAME = 'Competitor Review Spy';
-export const SENDER_NAME = 'Angel at Competitor Review Spy';
+export const SENDER_NAME = 'Competitor Review Spy';
 export const ACCOUNT_SENDER_NAME = 'Competitor Review Spy';
 
 const UNSUBSCRIBE_LINK = '{{UNSUBSCRIBE_LINK}}';
