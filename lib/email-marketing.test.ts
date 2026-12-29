@@ -31,11 +31,11 @@ function withEnv(values: Record<string, string | undefined>, run: () => void) {
   }
 }
 
-test('sender display name is Angel at Competitor Review Spy and the address is unchanged', () => {
-  assert.equal(SENDER_NAME, 'Angel at Competitor Review Spy');
+test('sender display name is Competitor Review Spy and the address is unchanged', () => {
+  assert.equal(SENDER_NAME, 'Competitor Review Spy');
   assert.equal(
     resendFromHeader('noreply@competitor-review-spy.com'),
-    'Angel at Competitor Review Spy <noreply@competitor-review-spy.com>',
+    'Competitor Review Spy <noreply@competitor-review-spy.com>',
   );
 });
 
